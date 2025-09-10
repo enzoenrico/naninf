@@ -100,7 +100,7 @@ struct ContentView: View {
                   proxy.scrollTo(last.id, anchor: .bottom)
                 }
               }
-              obs.logEvent("new message" )
+              obs.logEvent("new message")
             }
           }
 
@@ -167,7 +167,8 @@ struct ContentView: View {
     self.messageHistory.append(endMessage)
 
     DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
-      self.messageHistory.removeAll()
+      self.messageHistory = []
+      self.ai.history = []
       self.isGameEnded = false
       // Reset animation states
       self.showStartAnimation = true
