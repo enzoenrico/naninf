@@ -14,7 +14,6 @@ struct smorkiApp: App {
   // MARK: - Properties
 
   @StateObject var firebase = AiManager()
-  @StateObject var observability: Observability = Observability()
 
   // MARK: - Initialization
 
@@ -26,11 +25,10 @@ struct smorkiApp: App {
 
   var body: some Scene {
     WindowGroup {
-      ContentView()
+      ContentView(aiManager: firebase)
         .preferredColorScheme(.dark)
         .font(.departure())
         .environmentObject(firebase)
-        .environmentObject(observability)
     }
   }
 }
