@@ -113,7 +113,7 @@ private struct DrawBorderModifierContent<Content: View>: View {
 										)
 									}
 								)
-								.offset(x: -geo.size.width / 3, y: -geo.size.height / 2)
+								.offset(x: -geo.size.width * 0.33, y: -geo.size.height / 2)
 								.zIndex(1)
 						}
 					}
@@ -122,6 +122,7 @@ private struct DrawBorderModifierContent<Content: View>: View {
 						labelFrame = dict[instanceId] ?? .zero
 					}
 				}
+				.allowsHitTesting(false)
 			}
 	}
 

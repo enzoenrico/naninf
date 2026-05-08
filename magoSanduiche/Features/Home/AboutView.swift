@@ -35,7 +35,7 @@ struct AboutView: View {
 	#endif
 
 	private var header: some View {
-		VStack(alignment: .leading, spacing: 6) {
+		VStack(alignment: .leading, spacing: 8) {
 			Text("nan_about_readme_kicker")
 				.font(.monocraft(relativeTo: .caption, weight: .semibold))
 				.foregroundStyle(Color.terminalMana)
@@ -85,7 +85,7 @@ struct AboutView: View {
 			Text("nan_about_thanks")
 				.font(.monocraft(relativeTo: .callout, weight: .semibold))
 				.foregroundStyle(Color.terminalWarning)
-			BlinkingCursor()
+			BlinkingCursor(color: .terminalWarning)
 				.accessibilityHidden(true)
 		}
 		.padding(.top, 4)

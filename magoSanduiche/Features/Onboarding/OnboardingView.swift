@@ -23,7 +23,7 @@ struct OnboardingView: View {
 		) {
 			VStack(spacing: 16) {
 				OnboardingProgressView(progress: vm.progress, text: vm.progressText)
-					.padding(.horizontal, 24)
+					.padding(.horizontal, 20)
 
 				ScrollView {
 					VStack(spacing: 18) {
@@ -45,7 +45,7 @@ struct OnboardingView: View {
 					.buttonStyle(OnboardingPrimaryButtonStyle())
 					.disabled(!vm.canContinue)
 					.opacity(vm.canContinue ? 1 : 0.45)
-					.padding(.horizontal, 24)
+					.padding(.horizontal, 20)
 					.terminalPanelTransition(edge: .bottom)
 				}
 			}
@@ -294,7 +294,7 @@ private struct OptionCard: View {
 			.background(isSelected ? Color.terminalActiveSurface : Color.terminalSurface)
 			.drawBorder(nil, color: isSelected ? .terminalWarning : .accent.opacity(0.65), lineWidth: isSelected ? 2 : 1)
 		}
-		.buttonStyle(.plain)
+		.buttonStyle(OnboardingOptionCardButtonStyle())
 	}
 
 	private var selectionMark: String {

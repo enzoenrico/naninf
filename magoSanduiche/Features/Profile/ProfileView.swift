@@ -85,7 +85,7 @@ struct ProfileView: View {
 	// MARK: - Sections
 
 	private var header: some View {
-		VStack(alignment: .leading, spacing: 6) {
+		VStack(alignment: .leading, spacing: 8) {
 			Text("nan_profile_header_kicker")
 				.font(.monocraft(relativeTo: .caption, weight: .semibold))
 				.foregroundStyle(Color.terminalMana)

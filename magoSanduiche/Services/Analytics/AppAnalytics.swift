@@ -23,29 +23,29 @@ enum AppAnalytics {
 		static let anonymousPlayerID = "analyticsAnonymousPlayerID"
 	}
 
-	private static var isConfigured = false
+	private static var isPostHogConfigured = false
 
 	static var distinctID: String {
 		anonymousPlayerID()
 	}
 
 	static func configure(bundle: Bundle = .main) {
-		guard !isConfigured else { return }
+		#if DEBUG
+			return
+		#endif
+		guard !isPostHogConfigured else { return }
 		guard let projectToken = sanitizedString(for: InfoKey.projectToken, in: bundle) else { return }
 		let host = sanitizedString(for: InfoKey.host, in: bundle) ?? "https://us.i.posthog.com"
 
 		let config = PostHogConfig(projectToken: projectToken, host: host)
 		config.captureApplicationLifecycleEvents = true
-		#if DEBUG
-			config.debug = true
-		#endif
 		PostHogSDK.shared.setup(config)
-		isConfigured = true
+		isPostHogConfigured = true
 		identifyAnonymousPlayer()
 	}
 
 	static func capture(_ event: String, properties: [String: Any] = [:]) {
-		guard isConfigured else { return }
+		guard isPostHogConfigured else { return }
 		PostHogSDK.shared.capture(event, properties: commonProperties().merging(properties) { _, new in new })
 	}
 

@@ -8,7 +8,9 @@
 import SwiftUI
 
 struct BlinkingCursor: View {
+	var color: Color = .accent
+
 	var body: some View {
-		TerminalCursor()
+		TerminalCursor(color: color)
 	}
 }

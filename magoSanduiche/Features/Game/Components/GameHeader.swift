@@ -31,17 +31,21 @@ struct GameHeader: View {
 		self.phase = phase
 	}
 
+	private var headerBorderTitle: String {
+		String(localized: "nan_game_header_back")
+	}
+
 	var body: some View {
 		VStack {
 			HStack(alignment: .center, spacing: 8) {
 				if let onBack {
 					Button(action: onBack) {
-						Text("> BACK")
+						Text(String(localized: "nan_game_header_back"))
 							.font(.monocraft(relativeTo: .caption, weight: .semibold))
 							.foregroundStyle(statusColor)
 					}
 					.buttonStyle(.plain)
-					.accessibilityLabel("Back to main menu")
+					.accessibilityLabel(String(localized: "nan_game_header_back_a11y"))
 				}
 				VStack(alignment: .leading, spacing: 6) {
 					AsciiProgressBar(.health, progress: health, maxProgress: maxHealth)
@@ -50,7 +54,7 @@ struct GameHeader: View {
 				.frame(maxWidth: .infinity, alignment: .leading)
 			}
 			.padding(8)
-			.drawBorder(onBack == nil ? "> BACK" : nil, color: statusColor, lineWidth: 2)
+			.drawBorder(onBack == nil ? headerBorderTitle : nil, color: statusColor, lineWidth: 2)
 			.accessibilityElement(children: .combine)
 		}
 		.enableInjection()

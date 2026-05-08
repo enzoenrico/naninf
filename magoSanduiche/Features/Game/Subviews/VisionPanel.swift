@@ -19,21 +19,14 @@ struct VisionPanel: View {
 
 	var body: some View {
 		ZStack(alignment: .topLeading) {
-			AsciiMediaView(catalogVideoNamed: "mageIntro")
+			AsciiMediaView(catalogVideoNamed: "mageOpening")
 				.asciiScaleMode(.fill)
-				.asciiCharacters(String(" ..:-=+#"))
-				.padding(24)
+				.asciiColumns(228)
+				.asciiFontSize(8)
+				.asciiPlaceholderHeight(AsciiMediaView.catalogHeroVideoHeight)
 				.frame(maxWidth: .infinity)
-				.frame(height: isCollapsed ? 0 : 220)
+				.frame(height: isCollapsed ? 0 : AsciiMediaView.catalogHeroVideoHeight)
 				.opacity(isLoading ? 0.55 : 1)
-
-			Text(
-				phase == .awaitingDungeonMaster
-					? String(localized: "nan_vision_overlay_loading") : String(localized: "nan_vision_overlay_idle")
-			)
-			.font(.monocraft(relativeTo: .caption2))
-			.foregroundStyle(Color.accent)
-			.padding(10)
 
 			if isLoading {
 				VisionLoadingOverlay()
@@ -89,7 +82,7 @@ struct CollapsedVisionBar: View {
 				Text(String(localized: "nan_vision_collapsed_title"))
 					.font(.monocraft(relativeTo: .caption, weight: .semibold))
 				Spacer()
-				Text("OPEN")
+				Text(String(localized: "nan_vision_collapsed_open"))
 					.font(.monocraft(relativeTo: .caption2, weight: .semibold))
 			}
 			.foregroundStyle(Color.terminalMutedText)
@@ -101,4 +94,8 @@ struct CollapsedVisionBar: View {
 		.drawBorder(nil, color: Color.terminalMutedText.opacity(0.7), lineWidth: 1)
 		.accessibilityLabel(String(localized: "nan_vision_collapsed_a11y"))
 	}
+}
+
+#Preview {
+	VisionPanel(isCollapsed: false, isLoading: false, phase: .ready)
 }

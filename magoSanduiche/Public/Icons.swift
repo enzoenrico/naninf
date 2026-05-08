@@ -25,7 +25,7 @@ enum Icons: String {
 		case .ink:
 			"Ink"
 		case .search:
-			"search"
+			"Search"
 		}
 	}
 

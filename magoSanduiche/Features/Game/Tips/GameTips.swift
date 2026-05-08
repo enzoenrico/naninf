@@ -34,23 +34,25 @@ struct StatBarsTip: Tip {
 
 struct AsciiTipStyle: TipViewStyle {
 	func makeBody(configuration: Configuration) -> some View {
-		VStack(alignment: .leading, spacing: 6) {
+		VStack(alignment: .leading, spacing: 8) {
 			HStack(spacing: 8) {
 				if let image = configuration.image {
 					image.foregroundStyle(.accent)
 				}
 				configuration.title
 					.foregroundStyle(.accent)
-					.font(.headline)
+					.font(.monocraft(relativeTo: .headline, weight: .semibold))
 			}
 
 			if let message = configuration.message {
 				message
-					.font(.footnote)
-					.foregroundStyle(.accent)
+					.font(.monocraft(relativeTo: .footnote))
+					.foregroundStyle(Color.terminalMutedText)
 			}
 		}
-		.padding(10)
-		.background(Color.background)
+		.padding(12)
+		.frame(maxWidth: .infinity, alignment: .leading)
+		.background(Color.terminalSurface)
+		.drawBorder(nil, color: Color.accent.opacity(0.65), lineWidth: 1)
 	}
 }

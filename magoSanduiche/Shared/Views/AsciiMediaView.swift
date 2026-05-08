@@ -15,7 +15,7 @@ import SwiftUI
 	import UIKit
 #endif
 
-private let asciiMediaDefaultCharacters = " .:-=+*#%@"
+private let asciiMediaDefaultCharacters = "  .*░▒▓█"
 
 enum AsciiMediaScaleMode: String {
 	case fit
@@ -57,10 +57,10 @@ struct AsciiMediaView: View {
 			case .remoteVideo(let url):
 				"remote-video:\(url.absoluteString)"
 			#if canImport(UIKit)
-			case .catalogVideo(let name):
-				"catalog-video:\(name)"
-			case .uiImage(let image):
-				"ui-image:\(ObjectIdentifier(image).hashValue)"
+				case .catalogVideo(let name):
+					"catalog-video:\(name)"
+				case .uiImage(let image):
+					"ui-image:\(ObjectIdentifier(image).hashValue)"
 			#endif
 			}
 		}
@@ -72,10 +72,10 @@ struct AsciiMediaView: View {
 			case .image, .imageFile, .remoteImage:
 				false
 			#if canImport(UIKit)
-			case .catalogVideo:
-				true
-			case .uiImage:
-				false
+				case .catalogVideo:
+					true
+				case .uiImage:
+					false
 			#endif
 			}
 		}
@@ -144,14 +144,16 @@ struct AsciiMediaView: View {
 		switch phase {
 		case .idle, .loading:
 			AsciiMediaStatusView(
-				title: "ASCII MEDIA",
-				message: source.isVideo ? "preloading video frames" : "preloading image",
+				title: String(localized: "nan_ascii_media_status_loading_title"),
+				message: source.isVideo
+					? String(localized: "nan_ascii_media_status_preloading_video")
+					: String(localized: "nan_ascii_media_status_preloading_image"),
 				isLoading: true,
 				configuration: configuration
 			)
 		case .failed(let message):
 			AsciiMediaStatusView(
-				title: "ASCII ERROR",
+				title: String(localized: "nan_ascii_media_status_error_title"),
 				message: message,
 				isLoading: false,
 				configuration: configuration
@@ -159,8 +161,8 @@ struct AsciiMediaView: View {
 		case .ready(let frames):
 			if frames.isEmpty {
 				AsciiMediaStatusView(
-					title: "ASCII ERROR",
-					message: "no frames decoded",
+					title: String(localized: "nan_ascii_media_status_error_title"),
+					message: String(localized: "nan_ascii_media_status_no_frames"),
 					isLoading: false,
 					configuration: configuration
 				)
@@ -194,7 +196,7 @@ struct AsciiMediaView: View {
 			configuration.sanitizedCharacters,
 			"\(configuration.frameRate)",
 			"\(configuration.maxVideoFrames)",
-			"\(configuration.fontSize)"
+			"\(configuration.fontSize)",
 		].joined(separator: "|")
 	}
 
@@ -210,16 +212,19 @@ struct AsciiMediaView: View {
 	private var accessibilityLabel: String {
 		switch phase {
 		case .idle:
-			"ASCII media waiting to load"
+			String(localized: "nan_ascii_media_a11y_waiting")
 		case .loading:
-			"ASCII media loading"
+			String(localized: "nan_ascii_media_a11y_loading")
 		case .failed(let message):
-			"ASCII media failed: \(message)"
+			String(format: String(localized: "nan_ascii_media_a11y_failed_format"), message)
 		case .ready(let frames):
 			if frames.count > 1 {
-				"ASCII video with \(frames.count) preloaded frames"
+				String(
+					format: String(localized: "nan_ascii_media_a11y_video_frames_format"),
+					String(frames.count)
+				)
 			} else {
-				"ASCII image"
+				String(localized: "nan_ascii_media_a11y_image")
 			}
 		}
 	}
@@ -259,6 +264,8 @@ struct AsciiMediaView: View {
 }
 
 extension AsciiMediaView {
+	static let catalogHeroVideoHeight: CGFloat = 220
+
 	func asciiColumns(_ columns: Int) -> Self {
 		var copy = self
 		copy.configuration.columns = max(1, columns)
@@ -322,6 +329,12 @@ extension AsciiMediaView {
 		copy.configuration.background = color
 		return copy
 	}
+
+	func asciiPlaceholderHeight(_ height: CGFloat) -> Self {
+		var copy = self
+		copy.configuration.placeholderHeight = max(1, height)
+		return copy
+	}
 }
 
 private enum AsciiMediaPhase {
@@ -332,9 +345,9 @@ private enum AsciiMediaPhase {
 }
 
 private struct AsciiMediaConfiguration {
-	var columns = 96
+	var columns = 128
 	var maxRows: Int?
-	var scaleMode: AsciiMediaScaleMode = .fit
+	var scaleMode: AsciiMediaScaleMode = .fill
 	var preservesAspectRatio = true
 	var characters = AsciiMediaView.defaultCharacters
 	var frameRate = 8.0
@@ -487,14 +500,14 @@ private enum AsciiMediaLoader {
 		case .videoFile(let url), .remoteVideo(let url):
 			images = try await loadVideoFrames(from: url, configuration: configuration)
 		#if canImport(UIKit)
-		case .catalogVideo(let name):
-			let url = try catalogVideoFileURL(named: name)
-			images = try await loadVideoFrames(from: url, configuration: configuration)
-		case .uiImage(let image):
-			guard let cgImage = image.asciiNormalizedCGImage else {
-				throw AsciiMediaError.imageDecodeFailed
-			}
-			images = [cgImage]
+			case .catalogVideo(let name):
+				let url = try catalogVideoFileURL(named: name)
+				images = try await loadVideoFrames(from: url, configuration: configuration)
+			case .uiImage(let image):
+				guard let cgImage = image.asciiNormalizedCGImage else {
+					throw AsciiMediaError.imageDecodeFailed
+				}
+				images = [cgImage]
 		#endif
 		}
 
@@ -611,10 +624,11 @@ private enum AsciiMediaLoader {
 				)
 				let lock = NSLock()
 				var remaining = times.count
-				var frames = Array<CGImage?>(repeating: nil, count: times.count)
+				var frames = [CGImage?](repeating: nil, count: times.count)
 				var firstError: Error?
 
-				generator.generateCGImagesAsynchronously(forTimes: requestedTimes) { requestedTime, image, _, result, error in
+				generator.generateCGImagesAsynchronously(forTimes: requestedTimes) {
+					requestedTime, image, _, result, error in
 					lock.lock()
 					defer { lock.unlock() }
 
@@ -794,8 +808,8 @@ private enum AsciiMediaError: LocalizedError {
 			}.cgImage
 		}
 	}
-#Preview {
-	AsciiMediaView(catalogVideoNamed: "mageIntro")
-		.asciiColumns(48)
-}
+	#Preview {
+		AsciiMediaView(catalogVideoNamed: "mageOpening")
+			.asciiColumns(48)
+	}
 #endif

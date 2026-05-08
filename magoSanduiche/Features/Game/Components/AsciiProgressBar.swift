@@ -8,6 +8,10 @@
 import SwiftUI
 import Foundation
 
+#if canImport(UIKit)
+	import UIKit
+#endif
+
 enum BarTypes: String {
 	case health
 	case mana
@@ -61,7 +65,7 @@ struct AsciiProgressBar: View {
 				.foregroundStyle(barColor)
 				.monospacedDigit()
 		}
-		.frame(maxWidth: .infinity, maxHeight: 25)
+		.frame(maxWidth: .infinity, minHeight: 25, alignment: .center)
 		.animation(TerminalMotion.animation(reduceMotion, TerminalMotion.panelAnimation), value: progress)
 		.accessibilityLabel(String(format: String(localized: "nan_progressbar_a11y"), barType.label, clampedProgress, maxProgress))
 		.enableInjection()
@@ -85,14 +89,22 @@ struct AsciiProgressBar: View {
 		let maxProgress: Int
 
 		private let chars = ["█", "▓", "▒", "░"]
-		private let fontSize: CGFloat = 16
-		private var charWidth: CGFloat { fontSize * 0.65 }
+
+		private var barFontSize: CGFloat {
+			#if canImport(UIKit)
+				UIFontMetrics(forTextStyle: .caption1).scaledValue(for: 16)
+			#else
+				16
+			#endif
+		}
+
+		private var charWidth: CGFloat { barFontSize * 0.65 }
 
 		var body: some View {
 			GeometryReader { geo in
 				let charCount = max(1, Int(geo.size.width / charWidth))
 				Text(populateBar(charCount: charCount))
-					.font(.monocraft(size: fontSize))
+					.font(.monocraft(size: barFontSize))
 					.frame(height: geo.size.height, alignment: .center)
 			}
 			.enableInjection()

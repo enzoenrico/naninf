@@ -27,7 +27,8 @@ struct DicePromptView: View {
 					.background(Color.terminalActiveSurface)
 					.drawBorder(String(localized: "nan_dice_panel_title"), color: isRolling ? .terminalWarning : .accent, lineWidth: 2)
 					.scaleEffect(isRolling && !reduceMotion ? 1.04 : 1)
-					.animation(TerminalMotion.animation(reduceMotion, TerminalMotion.quickPressAnimation), value: diceValue)
+					.animation(TerminalMotion.animation(reduceMotion, TerminalMotion.quickPressAnimation), value: isRolling)
+					.animation(TerminalMotion.animation(reduceMotion, TerminalMotion.textAnimation), value: diceValue)
 
 				VStack(alignment: .leading, spacing: 8) {
 					Text(isRolling ? String(localized: "nan_dice_flavor_rolling") : String(localized: "nan_dice_flavor_idle"))

@@ -18,10 +18,10 @@ struct ActionStack<Content: View>: View {
 	}
 
 	var body: some View {
-		VStack(alignment: .center, spacing: 10) {
+		VStack(alignment: .leading, spacing: 10) {
 			content()
 				.drawBorder(title, lineWidth: 2)
-				.frame(width: .infinity, height: .infinity)
+				.frame(maxWidth: .infinity, maxHeight: .infinity)
 		}
 		.enableInjection()
 	}

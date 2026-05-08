@@ -132,10 +132,6 @@ private struct SuggestedOptionRow: View {
 					}
 			}
 		)
-		.border(
-			needsRevealStep || isExpanded ? Color.clear : Color.red,
-			width: 6
-		)
 	}
 
 	private var collapsedCard: some View {
@@ -162,6 +158,7 @@ private struct SuggestedOptionRow: View {
 			.padding(.horizontal, horizontalPadding)
 			.padding(.vertical, 12)
 			.frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+			.contentShape(Rectangle())
 			.background(Color.terminalSurface)
 			.drawBorder(nil, color: borderColor, lineWidth: 1)
 		}
@@ -195,6 +192,20 @@ private struct SuggestedOptionRow: View {
 				.fill(Color.accent.opacity(0.35))
 				.frame(height: 1)
 				.accessibilityHidden(true)
+
+			Button {
+				guard !isDisabled else { return }
+				onSelect()
+			} label: {
+				Text(String(localized: "nan_suggested_action_tap_again"))
+					.font(.monocraft(relativeTo: .caption, weight: .semibold))
+					.foregroundStyle(foregroundColor)
+					.frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+					.padding(.horizontal, horizontalPadding)
+					.contentShape(Rectangle())
+			}
+			.buttonStyle(SuggestedOptionConfirmButtonStyle())
+			.disabled(isDisabled)
 		}
 		.background(Color.terminalSurface)
 		.drawBorder(nil, color: borderColor, lineWidth: 1)
@@ -225,7 +236,7 @@ private struct SuggestedOptionButtonStyle: ButtonStyle {
 		configuration.label
 			.opacity(configuration.isPressed ? 0.92 : 1)
 			.scaleEffect(configuration.isPressed && !reduceMotion ? 0.98 : 1)
-			.animation(.easeOut(duration: 0.14), value: configuration.isPressed)
+			.animation(TerminalMotion.animation(reduceMotion, TerminalMotion.quickPressAnimation), value: configuration.isPressed)
 	}
 }
 
@@ -241,7 +252,7 @@ private struct SuggestedOptionConfirmButtonStyle: ButtonStyle {
 			)
 			.opacity(configuration.isPressed ? 0.92 : 1)
 			.scaleEffect(configuration.isPressed && !reduceMotion ? 0.98 : 1)
-			.animation(.easeOut(duration: 0.14), value: configuration.isPressed)
+			.animation(TerminalMotion.animation(reduceMotion, TerminalMotion.quickPressAnimation), value: configuration.isPressed)
 	}
 }
 

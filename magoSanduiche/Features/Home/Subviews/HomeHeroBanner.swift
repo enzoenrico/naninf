@@ -11,7 +11,7 @@ struct HomeHeroBanner: View {
 	let tagline: String
 
 	var body: some View {
-		VStack(alignment: .leading, spacing: 12) {
+		VStack(alignment: .leading) {
 			VStack(alignment: .leading, spacing: 4) {
 				CRTRevealText(
 					text: "Welcome to NanInf",
@@ -21,21 +21,13 @@ struct HomeHeroBanner: View {
 				)
 				.shadow(color: Color.accent.opacity(0.55), radius: 8)
 			}
-
-			//			CRTRevealText(
-			//				text: HomeAsciiArt.crest,
-			//				font: .monocraft(size: 12),
-			//				color: .accent,
-			//				delay: .milliseconds(140),
-			//				charInterval: .milliseconds(4),
-			//				scrambleSwaps: 0
-			//			)
-			AsciiMediaView(catalogVideoNamed: "mageIntro")
+			.padding(12)
+			AsciiMediaView(catalogVideoNamed: "mageOpening")
 				.asciiScaleMode(.fill)
-				.frame(maxWidth: .infinity, maxHeight: .infinity)
-			//.asciiColor(.accent)
-			//.asciiBackground(.background)
-			//.asciiCharacters(String(" ..:-=+#"))
+				.asciiColumns(228)
+				.asciiFontSize(8)
+				.frame(maxWidth: .infinity)
+				.frame(height: AsciiMediaView.catalogHeroVideoHeight)
 
 			HStack(alignment: .firstTextBaseline, spacing: 0) {
 				CRTRevealText(
@@ -50,7 +42,7 @@ struct HomeHeroBanner: View {
 			}
 			.padding(.horizontal, 4)
 		}
-		.padding(14)
+		//.padding(14)
 		.frame(maxWidth: .infinity)
 		.drawBorder(String(localized: "nan_home_hero_border_title"), color: .accent, lineWidth: 1, animate: true)
 		.enableInjection()

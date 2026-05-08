@@ -36,7 +36,7 @@ struct ContextualButton: View {
 
 				Text(buttonTitle)
 					.font(.monocraft(relativeTo: .headline, weight: .semibold))
-					.foregroundStyle(Color.accent)
+					.foregroundStyle(loadingForeground)
 			}
 			.padding(.horizontal, 12)
 			.padding(.vertical, 14)
@@ -51,6 +51,10 @@ struct ContextualButton: View {
 	#if DEBUG
 		@ObserveInjection var forceRedraw
 	#endif
+
+	private var loadingForeground: Color {
+		isLoading ? Color.terminalWarning : Color.accent
+	}
 
 	private var buttonTitle: String {
 		if isLoading {
@@ -94,15 +98,16 @@ private struct TerminalButtonStyle: ButtonStyle {
 	let isLoading: Bool
 
 	func makeBody(configuration: Configuration) -> some View {
-		configuration.label
+		let accent = isLoading ? Color.terminalWarning : Color.accent
+		return configuration.label
 			.drawBorder(
 				nil,
 				color: isLoading ? Color.terminalWarning : Color.accent,
 				lineWidth: configuration.isPressed ? 3 : 2
 			)
-			.scaleEffect(configuration.isPressed ? 0.985 : 1)
+			.scaleEffect(configuration.isPressed && !reduceMotion ? 0.985 : 1)
 			.opacity(isLoading ? 0.78 : 1)
-			.shadow(color: Color.accent.opacity(configuration.isPressed ? 0.18 : 0.35), radius: 10)
+			.shadow(color: accent.opacity(configuration.isPressed ? 0.18 : 0.35), radius: 10)
 			.animation(TerminalMotion.animation(reduceMotion, TerminalMotion.quickPressAnimation), value: configuration.isPressed)
 	}
 }

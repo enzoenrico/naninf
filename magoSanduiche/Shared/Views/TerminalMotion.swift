@@ -13,13 +13,13 @@ enum TerminalMotion {
 	static let scrambleGlyphs = Array("ABCDEFGHIJKLMNOPQRSTUVWXYZ$#@|&*~`.<>/?")
 
 	static let cursorInterval: Duration = .milliseconds(520)
-	static let loaderInterval: Duration = .milliseconds(180)
+	static let loaderInterval: Duration = .milliseconds(120)
 	static let dotsInterval: Duration = .milliseconds(220)
 	static let typewriterStepDelay: Duration = .milliseconds(5)
 	static let bootLineAnimation = Animation.easeOut(duration: 0.15)
 	static let textAnimation = Animation.easeOut(duration: 0.18)
-	static let panelAnimation = Animation.snappy(duration: 0.28)
-	static let quickPressAnimation = Animation.easeOut(duration: 0.12)
+	static let panelAnimation = Animation.spring(response: 0.3, dampingFraction: 0.8)
+	static let quickPressAnimation = Animation.timingCurve(0.23, 1, 0.32, 1, duration: 0.15)
 
 	static func animation(_ reduceMotion: Bool, _ animation: Animation) -> Animation? {
 		reduceMotion ? nil : animation
@@ -52,11 +52,11 @@ enum TerminalMotion {
 	}
 
 	private static func terminalOffsetTransition(edge: Edge, distance: CGFloat) -> AnyTransition {
-		let insertion = TerminalOffsetEffect(edge: edge, distance: distance, opacity: 0)
-		let removal = TerminalOffsetEffect(edge: edge.opposite, distance: distance, opacity: 0)
+		let insertion = TerminalOffsetEffect(edge: edge, distance: distance, opacity: 0, scale: 0.95)
+		let removal = TerminalOffsetEffect(edge: edge.opposite, distance: distance, opacity: 0, scale: 0.95)
 		return .asymmetric(
-			insertion: .modifier(active: insertion, identity: TerminalOffsetEffect(edge: edge, distance: 0, opacity: 1)),
-			removal: .modifier(active: removal, identity: TerminalOffsetEffect(edge: edge, distance: 0, opacity: 1))
+			insertion: .modifier(active: insertion, identity: TerminalOffsetEffect(edge: edge, distance: 0, opacity: 1, scale: 1)),
+			removal: .modifier(active: removal, identity: TerminalOffsetEffect(edge: edge, distance: 0, opacity: 1, scale: 1))
 		)
 	}
 }
@@ -221,10 +221,12 @@ private struct TerminalOffsetEffect: ViewModifier {
 	let edge: Edge
 	let distance: CGFloat
 	let opacity: Double
+	let scale: Double
 
 	func body(content: Content) -> some View {
 		content
 			.opacity(opacity)
+			.scaleEffect(scale)
 			.offset(x: offset.width, y: offset.height)
 	}
 
