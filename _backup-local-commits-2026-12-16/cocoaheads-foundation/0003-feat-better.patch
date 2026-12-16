@@ -1,0 +1,80 @@
+From bd8dc289369de099669d40e9b6c0484f6b117163 Mon Sep 17 00:00:00 2001
+From: enzo <e.enrico2005@gmail.com>
+Date: Tue, 21 Oct 2025 18:16:49 -0300
+Subject: [PATCH 3/3] feat: better
+
+---
+ smorki/ContentView.swift                |  7 ++++++-
+ smorki/{Models => Data}/Prompts.swift   |  0
+ smorki/Models/PromptResponse.swift      | 11 +++++++++++
+ smorki/Services/foundationService.swift |  9 ++++-----
+ 4 files changed, 21 insertions(+), 6 deletions(-)
+ rename smorki/{Models => Data}/Prompts.swift (100%)
+ create mode 100644 smorki/Models/PromptResponse.swift
+
+diff --git a/smorki/ContentView.swift b/smorki/ContentView.swift
+index b2e70d2..6ed0605 100644
+--- a/smorki/ContentView.swift
++++ b/smorki/ContentView.swift
+@@ -288,7 +288,12 @@ struct ContentView: View {
+     var generated_result = "No response from model"
+ 
+     let response = await ai.foundation.question(trimmedInput)
+-    generated_result = response
++    let respParts = [response?.content.response, response?.content.actions].compactMap { $0 }
++    if respParts.isEmpty {
++      generated_result = "No response from model"
++    } else {
++      generated_result = respParts.joined(separator: "\n")
++    }
+     print("Generated response:")
+     print(response)
+ 
+diff --git a/smorki/Models/Prompts.swift b/smorki/Data/Prompts.swift
+similarity index 100%
+rename from smorki/Models/Prompts.swift
+rename to smorki/Data/Prompts.swift
+diff --git a/smorki/Models/PromptResponse.swift b/smorki/Models/PromptResponse.swift
+new file mode 100644
+index 0000000..255335d
+--- /dev/null
++++ b/smorki/Models/PromptResponse.swift
+@@ -0,0 +1,11 @@
++import FoundationModels
++import Foundation
++
++@Generable
++struct PromptResponse{
++  @Guide(description: "The consequences on the world from the user's actions based on") 
++  let response: String
++  
++  @Guide(description: "List the next possible actions here, separated by a new line, and listing them in alphabetical order with uppercased letters. Always insert 'What do you do?\n' before listing the options.")
++  let actions: String
++}
+\ No newline at end of file
+diff --git a/smorki/Services/foundationService.swift b/smorki/Services/foundationService.swift
+index fd81dd1..78e407f 100644
+--- a/smorki/Services/foundationService.swift
++++ b/smorki/Services/foundationService.swift
+@@ -22,14 +22,13 @@ class FoundationService {
+     self.session.prewarm()
+   }
+ 
+-  public func question(_ prompt: String) async -> String{
++  public func question(_ prompt: String) async -> LanguageModelSession.Response<PromptResponse>?{
+     do {
+-      let response = try await self.session.respond(to: prompt)
+-    //   print(response.content)
+-      return response.content
++      let response = try await self.session.respond(to: prompt, generating: PromptResponse.self)
++      return response
+     } catch {
+       print(error.localizedDescription)
+     }
+-    return ""
++    return nil
+   }
+ }
+-- 
+2.54.0 (Apple Git-157)
+
