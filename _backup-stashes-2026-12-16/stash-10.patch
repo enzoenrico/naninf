@@ -1,0 +1,336 @@
+diff --git a/magoSanduiche.xcodeproj/project.pbxproj b/magoSanduiche.xcodeproj/project.pbxproj
+index 4702278..bf84d0c 100644
+--- a/magoSanduiche.xcodeproj/project.pbxproj
++++ b/magoSanduiche.xcodeproj/project.pbxproj
+@@ -7,8 +7,7 @@
+ 	objects = {
+ 
+ /* Begin PBXBuildFile section */
+-		5B979D052EE89ABD008A6E88 /* ExampleCode in Frameworks */ = {isa = PBXBuildFile; productRef = 5B979D042EE89ABD008A6E88 /* ExampleCode */; };
+-		5B979D072EE89ABD008A6E88 /* OpenAISession in Frameworks */ = {isa = PBXBuildFile; productRef = 5B979D062EE89ABD008A6E88 /* OpenAISession */; };
++		5B2359B12EF41CC400750B44 /* OpenAISession in Frameworks */ = {isa = PBXBuildFile; productRef = 5B2359B02EF41CC400750B44 /* OpenAISession */; };
+ /* End PBXBuildFile section */
+ 
+ /* Begin PBXContainerItemProxy section */
+@@ -39,6 +38,44 @@
+ 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+ 			membershipExceptions = (
+ 				Info.plist,
++				lib/SwiftAgent/.claude/settings.json,
++				lib/SwiftAgent/.cursor/commands/changelog.md,
++				lib/SwiftAgent/.cursor/commands/commit.md,
++				lib/SwiftAgent/.gitignore,
++				"lib/SwiftAgent/.swift-version",
++				lib/SwiftAgent/.swiftformat,
++				lib/SwiftAgent/.vscode/launch.json,
++				lib/SwiftAgent/.vscode/settings.json,
++				lib/SwiftAgent/.vscode/tasks.json,
++				lib/SwiftAgent/.zed/xcrc,
++				lib/SwiftAgent/agents.local/logging.md,
++				"lib/SwiftAgent/agents.local/modern-swift.md",
++				"lib/SwiftAgent/agents.local/prompt-builder.md",
++				lib/SwiftAgent/agents.local/roadmap.md,
++				lib/SwiftAgent/agents.local/tests.md,
++				lib/SwiftAgent/AGENTS.md,
++				lib/SwiftAgent/agents/guidelines/changelog.md,
++				lib/SwiftAgent/agents/guidelines/commit.md,
++				lib/SwiftAgent/agents/guidelines/mcpli.md,
++				lib/SwiftAgent/agents/pull.sh,
++				lib/SwiftAgent/agents/push.sh,
++				lib/SwiftAgent/agents/README.md,
++				lib/SwiftAgent/agents/swift/concurrency.md,
++				lib/SwiftAgent/agents/swift/docc.md,
++				"lib/SwiftAgent/agents/swift/Foundation-AttributedString-Updates.md",
++				"lib/SwiftAgent/agents/swift/FoundationModels-Using-on-device-LLM-in-your-app.md",
++				"lib/SwiftAgent/agents/swift/Swift-Concurrency-Updates.md",
++				"lib/SwiftAgent/agents/swift/swift-testing.md",
++				"lib/SwiftAgent/agents/swift/SwiftUI-Implementing-Liquid-Glass-Design.md",
++				"lib/SwiftAgent/agents/swift/SwiftUI-New-Toolbar-Features.md",
++				"lib/SwiftAgent/agents/swift/SwiftUI-Styled-Text-Editing.md",
++				"lib/SwiftAgent/agents/swift/SwiftUI-WebKit-Integration.md",
++				lib/SwiftAgent/agents/swift/swiftui.md,
++				lib/SwiftAgent/CHANGELOG.md,
++				lib/SwiftAgent/CLAUDE.md,
++				lib/SwiftAgent/LICENSE,
++				lib/SwiftAgent/README.md,
++				Public/Prompts/system_prompt.md,
+ 			);
+ 			target = 5BE1F2FF2EDE1B62004ACDF5 /* magoSanduiche */;
+ 		};
+@@ -70,8 +107,7 @@
+ 			isa = PBXFrameworksBuildPhase;
+ 			buildActionMask = 2147483647;
+ 			files = (
+-				5B979D052EE89ABD008A6E88 /* ExampleCode in Frameworks */,
+-				5B979D072EE89ABD008A6E88 /* OpenAISession in Frameworks */,
++				5B2359B12EF41CC400750B44 /* OpenAISession in Frameworks */,
+ 			);
+ 			runOnlyForDeploymentPostprocessing = 0;
+ 		};
+@@ -132,8 +168,7 @@
+ 			);
+ 			name = magoSanduiche;
+ 			packageProductDependencies = (
+-				5B979D042EE89ABD008A6E88 /* ExampleCode */,
+-				5B979D062EE89ABD008A6E88 /* OpenAISession */,
++				5B2359B02EF41CC400750B44 /* OpenAISession */,
+ 			);
+ 			productName = magoSanduiche;
+ 			productReference = 5BE1F3002EDE1B62004ACDF5 /* magoSanduiche.app */;
+@@ -218,7 +253,7 @@
+ 			mainGroup = 5BE1F2F72EDE1B62004ACDF5;
+ 			minimizedProjectReferenceProxies = 1;
+ 			packageReferences = (
+-				5B979D032EE89ABD008A6E88 /* XCRemoteSwiftPackageReference "SwiftAgent" */,
++				5B2359AF2EF41CC400750B44 /* XCLocalSwiftPackageReference "magoSanduiche/lib/SwiftAgent" */,
+ 			);
+ 			preferredProjectObjectVersion = 77;
+ 			productRefGroup = 5BE1F3012EDE1B62004ACDF5 /* Products */;
+@@ -628,26 +663,16 @@
+ 		};
+ /* End XCConfigurationList section */
+ 
+-/* Begin XCRemoteSwiftPackageReference section */
+-		5B979D032EE89ABD008A6E88 /* XCRemoteSwiftPackageReference "SwiftAgent" */ = {
+-			isa = XCRemoteSwiftPackageReference;
+-			repositoryURL = "https://github.com/SwiftedMind/SwiftAgent.git";
+-			requirement = {
+-				branch = main;
+-				kind = branch;
+-			};
++/* Begin XCLocalSwiftPackageReference section */
++		5B2359AF2EF41CC400750B44 /* XCLocalSwiftPackageReference "magoSanduiche/lib/SwiftAgent" */ = {
++			isa = XCLocalSwiftPackageReference;
++			relativePath = magoSanduiche/lib/SwiftAgent;
+ 		};
+-/* End XCRemoteSwiftPackageReference section */
++/* End XCLocalSwiftPackageReference section */
+ 
+ /* Begin XCSwiftPackageProductDependency section */
+-		5B979D042EE89ABD008A6E88 /* ExampleCode */ = {
+-			isa = XCSwiftPackageProductDependency;
+-			package = 5B979D032EE89ABD008A6E88 /* XCRemoteSwiftPackageReference "SwiftAgent" */;
+-			productName = ExampleCode;
+-		};
+-		5B979D062EE89ABD008A6E88 /* OpenAISession */ = {
++		5B2359B02EF41CC400750B44 /* OpenAISession */ = {
+ 			isa = XCSwiftPackageProductDependency;
+-			package = 5B979D032EE89ABD008A6E88 /* XCRemoteSwiftPackageReference "SwiftAgent" */;
+ 			productName = OpenAISession;
+ 		};
+ /* End XCSwiftPackageProductDependency section */
+diff --git a/magoSanduiche.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved b/magoSanduiche.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
+index 21d0b66..ea373a7 100644
+--- a/magoSanduiche.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
++++ b/magoSanduiche.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
+@@ -1,5 +1,5 @@
+ {
+-  "originHash" : "ea7fd64a52b36e5491299a35516dff4105c3fd82ac6f5404a579e009d3633453",
++  "originHash" : "ac607de35c217b2131468b5b0acffd96736d51377beee7ceb0356ed29097b6d4",
+   "pins" : [
+     {
+       "identity" : "eventsource",
+@@ -45,15 +45,6 @@
+         "revision" : "4799286537280063c85a32f09884cfbca301b1a1",
+         "version" : "602.0.0"
+       }
+-    },
+-    {
+-      "identity" : "swiftagent",
+-      "kind" : "remoteSourceControl",
+-      "location" : "https://github.com/SwiftedMind/SwiftAgent.git",
+-      "state" : {
+-        "branch" : "main",
+-        "revision" : "fcc42fbb274de0372688019bbee8100715fdbb87"
+-      }
+     }
+   ],
+   "version" : 3
+diff --git a/magoSanduiche.xcodeproj/xcuserdata/enzoenrico.xcuserdatad/xcdebugger/Breakpoints_v2.xcbkptlist b/magoSanduiche.xcodeproj/xcuserdata/enzoenrico.xcuserdatad/xcdebugger/Breakpoints_v2.xcbkptlist
+index 804f5c5..406e35c 100644
+--- a/magoSanduiche.xcodeproj/xcuserdata/enzoenrico.xcuserdatad/xcdebugger/Breakpoints_v2.xcbkptlist
++++ b/magoSanduiche.xcodeproj/xcuserdata/enzoenrico.xcuserdatad/xcdebugger/Breakpoints_v2.xcbkptlist
+@@ -18,6 +18,36 @@
+             endingLineNumber = "96"
+             landmarkName = "body"
+             landmarkType = "24">
++            <Locations>
++               <Location
++                  uuid = "B6A3BCE4-260F-4AFD-8C04-7E6102956406 - 449469e12e756f60"
++                  shouldBeEnabled = "Yes"
++                  ignoreCount = "0"
++                  continueAfterRunningActions = "No"
++                  symbolName = "closure #1 () -&gt; SwiftUI.TupleView&lt;(SwiftUI._ConditionalContent&lt;SwiftUI.Spacer, &lt;&lt;opaque return type of SwiftUI.View.popoverTipIf&lt;&#x3c4;_0_0 where &#x3c4;_1_0: TipKit.Tip&gt;(_: &#x3c4;_1_0, arrowEdge: SwiftUI.Edge, when: Swift.Bool) -&gt; some&gt;&gt;.0&gt;, &lt;&lt;opaque return type of SwiftUI.View.padding(SwiftUI.Edge.Set, Swift.Optional&lt;CoreGraphics.CGFloat&gt;) -&gt; some&gt;&gt;.0, Swift.Optional&lt;&lt;&lt;opaque return type of SwiftUI.View.padding(SwiftUI.Edge.Set, Swift.Optional&lt;CoreGraphics.CGFloat&gt;) -&gt; some&gt;&gt;.0&gt;)&gt; in closure #2 () -&gt; SwiftUI.TupleView&lt;(&lt;&lt;opaque return type of SwiftUI.View.zIndex(Swift.Double) -&gt; some&gt;&gt;.0, SwiftUI.VStack&lt;SwiftUI.TupleView&lt;(SwiftUI._ConditionalContent&lt;SwiftUI.Spacer, &lt;&lt;opaque return type of SwiftUI.View.popoverTipIf&lt;&#x3c4;_0_0 where &#x3c4;_1_0: TipKit.Tip&gt;(_: &#x3c4;_1_0, arrowEdge: SwiftUI.Edge, when: Swift.Bool) -&gt; some&gt;&gt;.0&gt;, &lt;&lt;opaque return type of SwiftUI.View.padding(SwiftUI.Edge.Set, Swift.Optional&lt;CoreGraphics.CGFloat&gt;) -&gt; some&gt;&gt;.0, Swift.Optional&lt;&lt;&lt;opaque return type of SwiftUI.View.padding(SwiftUI.Edge.Set, Swift.Optional&lt;CoreGraphics.CGFloat&gt;) -&gt; some&gt;&gt;.0&gt;)&gt;&gt;)&gt; in magoSanduiche.GameView.body.getter : some"
++                  moduleName = "magoSanduiche.debug.dylib"
++                  usesParentBreakpointCondition = "Yes"
++                  urlString = "file:///Users/enzoenrico/code/academy/magoSanduiche/magoSanduiche/Features/GameView/GameView.swift"
++                  startingColumnNumber = "9223372036854775807"
++                  endingColumnNumber = "9223372036854775807"
++                  startingLineNumber = "96"
++                  endingLineNumber = "96">
++               </Location>
++               <Location
++                  uuid = "B6A3BCE4-260F-4AFD-8C04-7E6102956406 - b02dc3ab194c6d2c"
++                  shouldBeEnabled = "Yes"
++                  ignoreCount = "0"
++                  continueAfterRunningActions = "No"
++                  symbolName = "closure #3 () -&gt; () in closure #1 () -&gt; SwiftUI.TupleView&lt;(SwiftUI._ConditionalContent&lt;SwiftUI.Spacer, &lt;&lt;opaque return type of SwiftUI.View.popoverTipIf&lt;&#x3c4;_0_0 where &#x3c4;_1_0: TipKit.Tip&gt;(_: &#x3c4;_1_0, arrowEdge: SwiftUI.Edge, when: Swift.Bool) -&gt; some&gt;&gt;.0&gt;, &lt;&lt;opaque return type of SwiftUI.View.padding(SwiftUI.Edge.Set, Swift.Optional&lt;CoreGraphics.CGFloat&gt;) -&gt; some&gt;&gt;.0, Swift.Optional&lt;&lt;&lt;opaque return type of SwiftUI.View.padding(SwiftUI.Edge.Set, Swift.Optional&lt;CoreGraphics.CGFloat&gt;) -&gt; some&gt;&gt;.0&gt;)&gt; in closure #2 () -&gt; SwiftUI.TupleView&lt;(&lt;&lt;opaque return type of SwiftUI.View.zIndex(Swift.Double) -&gt; some&gt;&gt;.0, SwiftUI.VStack&lt;SwiftUI.TupleView&lt;(SwiftUI._ConditionalContent&lt;SwiftUI.Spacer, &lt;&lt;opaque return type of SwiftUI.View.popoverTipIf&lt;&#x3c4;_0_0 where &#x3c4;_1_0: TipKit.Tip&gt;(_: &#x3c4;_1_0, arrowEdge: SwiftUI.Edge, when: Swift.Bool) -&gt; some&gt;&gt;.0&gt;, &lt;&lt;opaque return type of SwiftUI.View.padding(SwiftUI.Edge.Set, Swift.Optional&lt;CoreGraphics.CGFloat&gt;) -&gt; some&gt;&gt;.0, Swift.Optional&lt;&lt;&lt;opaque return type of SwiftUI.View.padding(SwiftUI.Edge.Set, Swift.Optional&lt;CoreGraphics.CGFloat&gt;) -&gt; some&gt;&gt;.0&gt;)&gt;&gt;)&gt; in magoSanduiche.GameView.body.getter : some"
++                  moduleName = "magoSanduiche.debug.dylib"
++                  usesParentBreakpointCondition = "Yes"
++                  urlString = "file:///Users/enzoenrico/code/academy/magoSanduiche/magoSanduiche/Features/GameView/GameView.swift"
++                  startingColumnNumber = "9223372036854775807"
++                  endingColumnNumber = "9223372036854775807"
++                  startingLineNumber = "96"
++                  endingLineNumber = "96">
++               </Location>
++            </Locations>
+          </BreakpointContent>
+       </BreakpointProxy>
+       <BreakpointProxy
+@@ -50,6 +80,36 @@
+             endingLineNumber = "50"
+             landmarkName = "getResponse(for:)"
+             landmarkType = "7">
++            <Locations>
++               <Location
++                  uuid = "4300C787-0AC5-4B19-9A84-29F443BEFC6B - 8a0ee84cfcfc2300"
++                  shouldBeEnabled = "Yes"
++                  ignoreCount = "0"
++                  continueAfterRunningActions = "No"
++                  symbolName = "(1) suspend resume partial function for closure #1 () async -&gt; () in magoSanduiche.GameViewModel.getResponse(for: Swift.String) -&gt; Swift.Bool"
++                  moduleName = "magoSanduiche.debug.dylib"
++                  usesParentBreakpointCondition = "Yes"
++                  urlString = "file:///Users/enzoenrico/code/academy/magoSanduiche/magoSanduiche/Features/GameView/GameViewModel.swift"
++                  startingColumnNumber = "9223372036854775807"
++                  endingColumnNumber = "9223372036854775807"
++                  startingLineNumber = "50"
++                  endingLineNumber = "50">
++               </Location>
++               <Location
++                  uuid = "4300C787-0AC5-4B19-9A84-29F443BEFC6B - d3c9797d1e016f71"
++                  shouldBeEnabled = "Yes"
++                  ignoreCount = "0"
++                  continueAfterRunningActions = "No"
++                  symbolName = "(2) await resume partial function for closure #1 () async -&gt; () in magoSanduiche.GameViewModel.getResponse(for: Swift.String) -&gt; Swift.Bool"
++                  moduleName = "magoSanduiche.debug.dylib"
++                  usesParentBreakpointCondition = "Yes"
++                  urlString = "file:///Users/enzoenrico/code/academy/magoSanduiche/magoSanduiche/Features/GameView/GameViewModel.swift"
++                  startingColumnNumber = "9223372036854775807"
++                  endingColumnNumber = "9223372036854775807"
++                  startingLineNumber = "50"
++                  endingLineNumber = "50">
++               </Location>
++            </Locations>
+          </BreakpointContent>
+       </BreakpointProxy>
+       <BreakpointProxy
+@@ -66,6 +126,36 @@
+             endingLineNumber = "30"
+             landmarkName = "body"
+             landmarkType = "24">
++            <Locations>
++               <Location
++                  uuid = "EA3BF3B2-4449-480C-B3D7-F209B3004B49 - 54945a446a5b51f8"
++                  shouldBeEnabled = "Yes"
++                  ignoreCount = "0"
++                  continueAfterRunningActions = "No"
++                  symbolName = "closure #1 () -&gt; &lt;&lt;opaque return type of SwiftUI.View.onChange&lt;&#x3c4;_0_0 where &#x3c4;_1_0: Swift.Equatable&gt;(of: &#x3c4;_1_0, initial: Swift.Bool, _: (&#x3c4;_1_0, &#x3c4;_1_0) -&gt; ()) -&gt; some&gt;&gt;.0 in closure #1 () -&gt; SwiftUI.VStack&lt;&lt;&lt;opaque return type of SwiftUI.View.onChange&lt;&#x3c4;_0_0 where &#x3c4;_1_0: Swift.Equatable&gt;(of: &#x3c4;_1_0, initial: Swift.Bool, _: (&#x3c4;_1_0, &#x3c4;_1_0) -&gt; ()) -&gt; some&gt;&gt;.0&gt; in magoSanduiche.TypeWriterView.body.getter : some"
++                  moduleName = "magoSanduiche.debug.dylib"
++                  usesParentBreakpointCondition = "Yes"
++                  urlString = "file:///Users/enzoenrico/code/academy/magoSanduiche/magoSanduiche/Features/Views/TypeWriterView.swift"
++                  startingColumnNumber = "9223372036854775807"
++                  endingColumnNumber = "9223372036854775807"
++                  startingLineNumber = "30"
++                  endingLineNumber = "30">
++               </Location>
++               <Location
++                  uuid = "EA3BF3B2-4449-480C-B3D7-F209B3004B49 - 712e13fa48d85a98"
++                  shouldBeEnabled = "Yes"
++                  ignoreCount = "0"
++                  continueAfterRunningActions = "No"
++                  symbolName = "closure #2 (Swift.Array&lt;Swift.Character&gt;, Swift.Array&lt;Swift.Character&gt;) -&gt; () in closure #1 () -&gt; &lt;&lt;opaque return type of SwiftUI.View.onChange&lt;&#x3c4;_0_0 where &#x3c4;_1_0: Swift.Equatable&gt;(of: &#x3c4;_1_0, initial: Swift.Bool, _: (&#x3c4;_1_0, &#x3c4;_1_0) -&gt; ()) -&gt; some&gt;&gt;.0 in closure #1 () -&gt; SwiftUI.VStack&lt;&lt;&lt;opaque return type of SwiftUI.View.onChange&lt;&#x3c4;_0_0 where &#x3c4;_1_0: Swift.Equatable&gt;(of: &#x3c4;_1_0, initial: Swift.Bool, _: (&#x3c4;_1_0, &#x3c4;_1_0) -&gt; ()) -&gt; some&gt;&gt;.0&gt; in magoSanduiche.TypeWriterView.body.getter : some"
++                  moduleName = "magoSanduiche.debug.dylib"
++                  usesParentBreakpointCondition = "Yes"
++                  urlString = "file:///Users/enzoenrico/code/academy/magoSanduiche/magoSanduiche/Features/Views/TypeWriterView.swift"
++                  startingColumnNumber = "9223372036854775807"
++                  endingColumnNumber = "9223372036854775807"
++                  startingLineNumber = "30"
++                  endingLineNumber = "30">
++               </Location>
++            </Locations>
+          </BreakpointContent>
+       </BreakpointProxy>
+       <BreakpointProxy
+@@ -82,6 +172,50 @@
+             endingLineNumber = "33"
+             landmarkName = "body"
+             landmarkType = "24">
++            <Locations>
++               <Location
++                  uuid = "1010D89F-4680-4C62-8930-7A18EB7F9878 - 712e13fa48d85b3b"
++                  shouldBeEnabled = "Yes"
++                  ignoreCount = "0"
++                  continueAfterRunningActions = "No"
++                  symbolName = "closure #2 (Swift.Array&lt;Swift.Character&gt;, Swift.Array&lt;Swift.Character&gt;) -&gt; () in closure #1 () -&gt; &lt;&lt;opaque return type of SwiftUI.View.onChange&lt;&#x3c4;_0_0 where &#x3c4;_1_0: Swift.Equatable&gt;(of: &#x3c4;_1_0, initial: Swift.Bool, _: (&#x3c4;_1_0, &#x3c4;_1_0) -&gt; ()) -&gt; some&gt;&gt;.0 in closure #1 () -&gt; SwiftUI.VStack&lt;&lt;&lt;opaque return type of SwiftUI.View.onChange&lt;&#x3c4;_0_0 where &#x3c4;_1_0: Swift.Equatable&gt;(of: &#x3c4;_1_0, initial: Swift.Bool, _: (&#x3c4;_1_0, &#x3c4;_1_0) -&gt; ()) -&gt; some&gt;&gt;.0&gt; in magoSanduiche.TypeWriterView.body.getter : some"
++                  moduleName = "magoSanduiche.debug.dylib"
++                  usesParentBreakpointCondition = "Yes"
++                  urlString = "file:///Users/enzoenrico/code/academy/magoSanduiche/magoSanduiche/Features/Views/TypeWriterView.swift"
++                  startingColumnNumber = "9223372036854775807"
++                  endingColumnNumber = "9223372036854775807"
++                  startingLineNumber = "33"
++                  endingLineNumber = "33">
++               </Location>
++               <Location
++                  uuid = "1010D89F-4680-4C62-8930-7A18EB7F9878 - a88cd9963736abee"
++                  shouldBeEnabled = "Yes"
++                  ignoreCount = "0"
++                  continueAfterRunningActions = "No"
++                  symbolName = "closure #1 () async -&gt; () in closure #2 (Swift.Array&lt;Swift.Character&gt;, Swift.Array&lt;Swift.Character&gt;) -&gt; () in closure #1 () -&gt; &lt;&lt;opaque return type of SwiftUI.View.onChange&lt;&#x3c4;_0_0 where &#x3c4;_1_0: Swift.Equatable&gt;(of: &#x3c4;_1_0, initial: Swift.Bool, _: (&#x3c4;_1_0, &#x3c4;_1_0) -&gt; ()) -&gt; some&gt;&gt;.0 in closure #1 () -&gt; SwiftUI.VStack&lt;&lt;&lt;opaque return type of SwiftUI.View.onChange&lt;&#x3c4;_0_0 where &#x3c4;_1_0: Swift.Equatable&gt;(of: &#x3c4;_1_0, initial: Swift.Bool, _: (&#x3c4;_1_0, &#x3c4;_1_0) -&gt; ()) -&gt; some&gt;&gt;.0&gt; in magoSanduiche.TypeWriterView.body.getter : some"
++                  moduleName = "magoSanduiche.debug.dylib"
++                  usesParentBreakpointCondition = "Yes"
++                  urlString = "file:///Users/enzoenrico/code/academy/magoSanduiche/magoSanduiche/Features/Views/TypeWriterView.swift"
++                  startingColumnNumber = "9223372036854775807"
++                  endingColumnNumber = "9223372036854775807"
++                  startingLineNumber = "33"
++                  endingLineNumber = "33">
++               </Location>
++               <Location
++                  uuid = "1010D89F-4680-4C62-8930-7A18EB7F9878 - bc18741d35bae73"
++                  shouldBeEnabled = "Yes"
++                  ignoreCount = "0"
++                  continueAfterRunningActions = "No"
++                  symbolName = "(1) suspend resume partial function for closure #1 () async -&gt; () in closure #2 (Swift.Array&lt;Swift.Character&gt;, Swift.Array&lt;Swift.Character&gt;) -&gt; () in closure #1 () -&gt; &lt;&lt;opaque return type of SwiftUI.View.onChange&lt;&#x3c4;_0_0 where &#x3c4;_1_0: Swift.Equatable&gt;(of: &#x3c4;_1_0, initial: Swift.Bool, _: (&#x3c4;_1_0, &#x3c4;_1_0) -&gt; ()) -&gt; some&gt;&gt;.0 in closure #1 () -&gt; SwiftUI.VStack&lt;&lt;&lt;opaque return type of SwiftUI.View.onChange&lt;&#x3c4;_0_0 where &#x3c4;_1_0: Swift.Equatable&gt;(of: &#x3c4;_1_0, initial: Swift.Bool, _: (&#x3c4;_1_0, &#x3c4;_1_0) -&gt; ()) -&gt; some&gt;&gt;.0&gt; in magoSanduiche.TypeWriterView.body.getter : some"
++                  moduleName = "magoSanduiche.debug.dylib"
++                  usesParentBreakpointCondition = "Yes"
++                  urlString = "file:///Users/enzoenrico/code/academy/magoSanduiche/magoSanduiche/Features/Views/TypeWriterView.swift"
++                  startingColumnNumber = "9223372036854775807"
++                  endingColumnNumber = "9223372036854775807"
++                  startingLineNumber = "33"
++                  endingLineNumber = "33">
++               </Location>
++            </Locations>
+          </BreakpointContent>
+       </BreakpointProxy>
+       <BreakpointProxy
+@@ -100,5 +234,21 @@
+             landmarkType = "24">
+          </BreakpointContent>
+       </BreakpointProxy>
++      <BreakpointProxy
++         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
++         <BreakpointContent
++            uuid = "83549BD1-8CD8-4B2E-BEA2-61D66E71B877"
++            shouldBeEnabled = "No"
++            ignoreCount = "0"
++            continueAfterRunningActions = "No"
++            filePath = "magoSanduiche/Public/Font.swift"
++            startingColumnNumber = "9223372036854775807"
++            endingColumnNumber = "9223372036854775807"
++            startingLineNumber = "36"
++            endingLineNumber = "36"
++            landmarkName = "uiKitStyle"
++            landmarkType = "24">
++         </BreakpointContent>
++      </BreakpointProxy>
+    </Breakpoints>
+ </Bucket>

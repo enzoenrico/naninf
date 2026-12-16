@@ -1,0 +1,119 @@
+diff --git a/magoSanduiche.xcodeproj/xcshareddata/xcschemes/magoSanduiche.xcscheme b/magoSanduiche.xcodeproj/xcshareddata/xcschemes/magoSanduiche.xcscheme
+index cb8e6a9..e7b653e 100644
+--- a/magoSanduiche.xcodeproj/xcshareddata/xcschemes/magoSanduiche.xcscheme
++++ b/magoSanduiche.xcodeproj/xcshareddata/xcschemes/magoSanduiche.xcscheme
+@@ -55,7 +55,7 @@
+       </Testables>
+    </TestAction>
+    <LaunchAction
+-      buildConfiguration = "Debug"
++      buildConfiguration = "Release"
+       selectedDebuggerIdentifier = "Xcode.DebuggerFoundation.Debugger.LLDB"
+       selectedLauncherIdentifier = "Xcode.DebuggerFoundation.Launcher.LLDB"
+       launchStyle = "0"
+diff --git a/magoSanduiche/Features/Game/GameView.swift b/magoSanduiche/Features/Game/GameView.swift
+index f651254..5e0e52a 100644
+--- a/magoSanduiche/Features/Game/GameView.swift
++++ b/magoSanduiche/Features/Game/GameView.swift
+@@ -183,6 +183,9 @@ struct GameSessionView: View {
+         .task {
+             vm.attachCoordinator(coordinator)
+             vm.onCompletedPlayerAction = onCompletedPlayerAction
++            #if DEBUG
++                fastForwardGameForUITestsIfNeeded(coordinator: coordinator, vm: vm)
++            #endif
+             presentInlineStatus(for: vm.uiPhase)
+             configureTipsIfNeeded(shouldShowTips: shouldShowTips)
+         }
+@@ -608,6 +611,20 @@ struct GameSessionView: View {
+         isContextualInputFocused = false
+         coordinator.dismissContextualInput(reduceMotion: reduceMotion)
+     }
++
++    #if DEBUG
++        private func fastForwardGameForUITestsIfNeeded(coordinator: AppCoordinator, vm: GameViewModel) {
++            guard UserDefaults.standard.bool(forKey: "uiTestFastForwardGame") else { return }
++            vm.suppressTerminalAnimations = true
++            for entry in vm.terminalEntries {
++                vm.markTerminalEntryRevealed(entry.id)
++            }
++            vm.markNarrativeFinished()
++            if !coordinator.showActionButton {
++                coordinator.handleTypewriterCompletion(reduceMotion: true)
++            }
++        }
++    #endif
+ }
+ 
+ private extension View {
+diff --git a/magoSanduiche/Services/Auth/AuthLoginSnapshot.swift b/magoSanduiche/Services/Auth/AuthLoginSnapshot.swift
+index 87a9d2f..59a3e2b 100644
+--- a/magoSanduiche/Services/Auth/AuthLoginSnapshot.swift
++++ b/magoSanduiche/Services/Auth/AuthLoginSnapshot.swift
+@@ -19,6 +19,20 @@ struct AuthLoginSnapshot: Codable, Equatable {
+ 	let displayName: String?
+ 	let signedInAt: Date
+ 
++	init(
++		userID: String,
++		email: String?,
++		provider: PlayerAuthProvider,
++		displayName: String?,
++		signedInAt: Date = Date()
++	) {
++		self.userID = userID
++		self.email = email
++		self.provider = provider
++		self.displayName = displayName
++		self.signedInAt = signedInAt
++	}
++
+ 	init(session: Session, provider overrideProvider: PlayerAuthProvider? = nil, signedInAt: Date = Date()) {
+ 		let user = session.user
+ 		userID = user.id.uuidString
+diff --git a/magoSanduiche/Services/Auth/AuthSessionStore.swift b/magoSanduiche/Services/Auth/AuthSessionStore.swift
+index 4b8683f..9aea33a 100644
+--- a/magoSanduiche/Services/Auth/AuthSessionStore.swift
++++ b/magoSanduiche/Services/Auth/AuthSessionStore.swift
+@@ -14,6 +14,9 @@ final class AuthSessionStore {
+ 	private let authService: SupabaseAuthService?
+ 	private var authListenerTask: Task<Void, Never>?
+ 	private var hasStarted = false
++	#if DEBUG
++		private let usesUITestAuthenticatedSession: Bool
++	#endif
+ 
+ 	private(set) var loginSnapshot: AuthLoginSnapshot?
+ 	private(set) var isAuthenticated = false
+@@ -25,6 +28,21 @@ final class AuthSessionStore {
+ 	init(bundle: Bundle = .main, defaults: UserDefaults = .standard) {
+ 		snapshotStore = AuthLoginSnapshotStore(defaults: defaults)
+ 		loginSnapshot = snapshotStore.load()
++		#if DEBUG
++			usesUITestAuthenticatedSession = defaults.bool(forKey: "uiTestAuthenticated")
++			if usesUITestAuthenticatedSession {
++				let snapshot = AuthLoginSnapshot(
++					userID: "ui-test-player",
++					email: "ui-test@mago.local",
++					provider: .unknown,
++					displayName: "UI Test Player"
++				)
++				loginSnapshot = snapshot
++				isAuthenticated = true
++				isLoadingSession = false
++				configurationMessage = nil
++			}
++		#endif
+ 
+ 		do {
+ 			let configuration = try AppAuthConfiguration.load(bundle: bundle)
+@@ -39,6 +57,9 @@ final class AuthSessionStore {
+ 	func start() async {
+ 		guard !hasStarted else { return }
+ 		hasStarted = true
++		#if DEBUG
++			guard !usesUITestAuthenticatedSession else { return }
++		#endif
+ 
+ 		guard let authService else {
+ 			isAuthenticated = false

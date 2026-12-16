@@ -1,0 +1,18 @@
+diff --git a/magoSanduiche.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved b/magoSanduiche.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
+index 21d0b66..881e726 100644
+--- a/magoSanduiche.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
++++ b/magoSanduiche.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
+@@ -1,5 +1,5 @@
+ {
+-  "originHash" : "ea7fd64a52b36e5491299a35516dff4105c3fd82ac6f5404a579e009d3633453",
++  "originHash" : "858f674881784077737e595ad90290d62d34bfdd16d77bc4004d7c07b6e7ec05",
+   "pins" : [
+     {
+       "identity" : "eventsource",
+diff --git a/magoSanduiche/lib/SwiftAgent b/magoSanduiche/lib/SwiftAgent
+new file mode 160000
+index 0000000..fcc42fb
+--- /dev/null
++++ b/magoSanduiche/lib/SwiftAgent
+@@ -0,0 +1 @@
++Subproject commit fcc42fbb274de0372688019bbee8100715fdbb87

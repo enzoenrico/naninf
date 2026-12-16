@@ -1,0 +1,329 @@
+diff --git a/magoSanduiche/Shared/Views/AsciiMediaView.swift b/magoSanduiche/Shared/Views/AsciiMediaView.swift
+index 4ecddf0..7ae2915 100644
+--- a/magoSanduiche/Shared/Views/AsciiMediaView.swift
++++ b/magoSanduiche/Shared/Views/AsciiMediaView.swift
+@@ -7,6 +7,7 @@
+ 
+ @preconcurrency import AVFoundation
+ import CoreGraphics
++import CoreText
+ import Foundation
+ import ImageIO
+ import SwiftUI
+@@ -96,6 +97,7 @@ struct AsciiMediaView: View {
+ 	@Environment(\.accessibilityReduceMotion) private var reduceMotion
+ 	@State private var phase: AsciiMediaPhase = .idle
+ 	@State private var currentFrameIndex = 0
++	@State private var displayedImage: CGImage?
+ 	@State private var reservedLayoutAspectRatio: CGFloat?
+ 
+ 	init(source: Source) {
+@@ -194,12 +196,27 @@ struct AsciiMediaView: View {
+ 
+ 	@ViewBuilder
+ 	private func asciiFrameView(_ frame: AsciiMediaFrame) -> some View {
++		if let displayedImage {
++			positionedPicture(
++				AsciiMediaPicture(
++					image: displayedImage,
++					configuration: configuration,
++					aspectRatio: frame.displayAspectRatio
++				),
++				frame: frame
++			)
++		}
++	}
++
++	@ViewBuilder
++	private func positionedPicture(_ picture: some View, frame: AsciiMediaFrame) -> some View {
+ 		switch configuration.scaleMode {
+ 		case .fit:
+-			AsciiMediaCanvas(frame: frame, configuration: configuration)
++			picture
+ 				.aspectRatio(frame.displayAspectRatio, contentMode: .fit)
++				.frame(idealWidth: frame.pixelSize.width, idealHeight: frame.pixelSize.height)
+ 		case .fill:
+-			AsciiMediaCanvas(frame: frame, configuration: configuration)
++			picture
+ 				.frame(maxWidth: .infinity, maxHeight: .infinity)
+ 				.clipped()
+ 		}
+@@ -247,8 +264,9 @@ struct AsciiMediaView: View {
+ 
+ 	private func loadMedia() async {
+ 		currentFrameIndex = 0
+-		reservedLayoutAspectRatio = await AsciiMediaLoader.probeDisplayAspectRatio(from: source)
+ 		phase = .loading
++		displayedImage = nil
++		reservedLayoutAspectRatio = await AsciiMediaLoader.probeDisplayAspectRatio(from: source)
+ 
+ 		do {
+ 			let frames = try await AsciiMediaLoader.loadFrames(
+@@ -256,6 +274,14 @@ struct AsciiMediaView: View {
+ 				configuration: configuration.conversionConfiguration
+ 			)
+ 			guard !Task.isCancelled else { return }
++			if let first = frames.first {
++				guard let image = await paintedImage(for: first) else {
++					phase = .failed(AsciiMediaError.rasterizationFailed.localizedDescription)
++					return
++				}
++				displayedImage = image
++			}
++			guard !Task.isCancelled else { return }
+ 			phase = .ready(frames)
+ 		} catch {
+ 			guard !Task.isCancelled else { return }
+@@ -272,12 +298,26 @@ struct AsciiMediaView: View {
+ 
+ 		currentFrameIndex = 0
+ 		let milliseconds = max(16, Int(1_000 / configuration.frameRate))
++		var displayedIndex = 0
+ 		while !Task.isCancelled {
++			let upcoming = (displayedIndex + 1) % frames.count
++			async let rendered = paintedImage(for: frames[upcoming])
+ 			try? await Task.sleep(for: .milliseconds(milliseconds))
+ 			guard !Task.isCancelled else { return }
+-			currentFrameIndex = (currentFrameIndex + 1) % frames.count
++			if let rendered = await rendered {
++				displayedImage = rendered
++				displayedIndex = upcoming
++				currentFrameIndex = upcoming
++			}
+ 		}
+ 	}
++
++	private func paintedImage(for frame: AsciiMediaFrame?) async -> CGImage? {
++		guard let frame else { return nil }
++		return await Task.detached(priority: .userInitiated) {
++			AsciiFrameImageRenderer.render(frame)
++		}.value
++	}
+ }
+ 
+ extension AsciiMediaView {
+@@ -400,7 +440,8 @@ private struct AsciiMediaConfiguration {
+ 			characters: Array(sanitizedCharacters),
+ 			frameRate: frameRate,
+ 			maxVideoFrames: maxVideoFrames,
+-			cellSize: cellSize
++			cellSize: cellSize,
++			fontSize: fontSize
+ 		)
+ 	}
+ 
+@@ -423,65 +464,112 @@ private struct AsciiConversionConfiguration {
+ 	let frameRate: Double
+ 	let maxVideoFrames: Int
+ 	let cellSize: CGSize
++	let fontSize: CGFloat
+ }
+ 
+-private struct AsciiMediaFrame {
+-	let rows: [String]
++nonisolated private struct AsciiMediaFrame: Sendable {
++	let indices: [UInt8]
+ 	let columns: Int
++	let rows: Int
+ 	let cellSize: CGSize
++	let fontSize: CGFloat
++	let characters: [Character]
+ 
+ 	var pixelSize: CGSize {
+-		CGSize(width: CGFloat(columns) * cellSize.width, height: CGFloat(rows.count) * cellSize.height)
++		CGSize(width: CGFloat(columns) * cellSize.width, height: CGFloat(rows) * cellSize.height)
+ 	}
+ 
+ 	var displayAspectRatio: CGFloat {
+ 		guard pixelSize.height > 0 else { return 1 }
+ 		return pixelSize.width / pixelSize.height
+ 	}
++
++	func text(forRow row: Int) -> String {
++		guard !characters.isEmpty, columns > 0, row >= 0, row < rows else { return "" }
++		let start = row * columns
++		var line = String()
++		line.reserveCapacity(columns)
++		let lastCharacter = characters.count - 1
++		for offset in 0..<columns {
++			let index = min(Int(indices[start + offset]), lastCharacter)
++			line.append(characters[index])
++		}
++		return line
++	}
+ }
+ 
+-private struct AsciiMediaCanvas: View {
+-	let frame: AsciiMediaFrame
++private struct AsciiMediaPicture: View {
++	let image: CGImage
+ 	let configuration: AsciiMediaConfiguration
++	let aspectRatio: CGFloat
+ 
+ 	@Environment(\.colorScheme) private var colorScheme
+ 
+ 	var body: some View {
+-		Canvas { context, size in
+-			context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(configuration.background))
+-			drawFrame(in: &context, size: size)
+-		}
+-		.frame(
+-			idealWidth: configuration.scaleMode == .fit ? frame.pixelSize.width : nil,
+-			idealHeight: configuration.scaleMode == .fit ? frame.pixelSize.height : nil
+-		)
++		Image(decorative: image, scale: AsciiFrameImageRenderer.bitmapScale)
++			.resizable()
++			.renderingMode(.template)
++			.foregroundStyle(configuration.resolvedForeground(for: colorScheme))
++			.aspectRatio(aspectRatio, contentMode: configuration.scaleMode.contentMode)
+ 	}
++}
+ 
+-	private func drawFrame(in context: inout GraphicsContext, size: CGSize) {
+-		let baseSize = frame.pixelSize
+-		guard baseSize.width > 0, baseSize.height > 0, size.width > 0, size.height > 0 else { return }
++nonisolated private enum AsciiFrameImageRenderer {
++	/// Points-to-pixels scale of the painted bitmap. The view divides by this so layout size stays the grid's point size.
++	static let bitmapScale: CGFloat = 2
+ 
+-		let widthScale = size.width / baseSize.width
+-		let heightScale = size.height / baseSize.height
+-		let scale = configuration.scaleMode == .fill ? max(widthScale, heightScale) : min(widthScale, heightScale)
+-		let drawSize = CGSize(width: baseSize.width * scale, height: baseSize.height * scale)
+-		let origin = CGPoint(
+-			x: (size.width - drawSize.width) / 2,
+-			y: (size.height - drawSize.height) / 2
+-		)
++	static func render(_ frame: AsciiMediaFrame) -> CGImage? {
++		let scale = bitmapScale
++		let pointSize = frame.pixelSize
++		guard pointSize.width > 0, pointSize.height > 0, frame.rows > 0, frame.columns > 0 else { return nil }
+ 
+-		context.translateBy(x: origin.x, y: origin.y)
+-		context.scaleBy(x: scale, y: scale)
++		let width = max(1, Int((pointSize.width * scale).rounded(.up)))
++		let height = max(1, Int((pointSize.height * scale).rounded(.up)))
++		let colorSpace = CGColorSpaceCreateDeviceRGB()
++		let bitmapInfo = CGBitmapInfo.byteOrder32Big.union(
++			CGBitmapInfo(rawValue: CGImageAlphaInfo.premultipliedLast.rawValue)
++		)
++		guard let context = CGContext(
++			data: nil,
++			width: width,
++			height: height,
++			bitsPerComponent: 8,
++			bytesPerRow: 0,
++			space: colorSpace,
++			bitmapInfo: bitmapInfo.rawValue
++		) else {
++			return nil
++		}
+ 
+-		let font = Font.monocraft(size: configuration.fontSize)
+-		let asciiForeground = configuration.resolvedForeground(for: colorScheme)
+-		for (index, row) in frame.rows.enumerated() {
+-			let point = CGPoint(x: 0, y: CGFloat(index) * frame.cellSize.height)
+-			let text = Text(row)
+-				.font(font)
+-				.foregroundStyle(asciiForeground)
+-			context.draw(text, at: point, anchor: .topLeading)
++		context.setAllowsAntialiasing(true)
++		context.setShouldAntialias(true)
++		context.setAllowsFontSmoothing(false)
++		context.setShouldSmoothFonts(false)
++		context.setAllowsFontSubpixelPositioning(false)
++		context.setShouldSubpixelPositionFonts(false)
++		context.setAllowsFontSubpixelQuantization(false)
++		context.setShouldSubpixelQuantizeFonts(false)
++		context.textMatrix = .identity
++
++		let font = CTFontCreateWithName("Monocraft" as CFString, frame.fontSize * scale, nil)
++		let ascent = CTFontGetAscent(font)
++		let foreground = CGColor(gray: 0, alpha: 1)
++		let attributes = [
++			kCTFontAttributeName: font,
++			kCTForegroundColorAttributeName: foreground,
++		] as CFDictionary
++		let cellHeight = frame.cellSize.height * scale
++
++		for row in 0..<frame.rows {
++			let text = frame.text(forRow: row) as CFString
++			guard let attributed = CFAttributedStringCreate(kCFAllocatorDefault, text, attributes) else { continue }
++			let line = CTLineCreateWithAttributedString(attributed)
++			let baseline = CGFloat(height) - (CGFloat(row) * cellHeight) - ascent
++			context.textPosition = CGPoint(x: 0, y: baseline)
++			CTLineDraw(line, context)
+ 		}
++
++		return context.makeImage()?.copy()
+ 	}
+ }
+ 
+@@ -852,17 +940,20 @@ private enum AsciiRasterizer {
+ 			context.draw(image, in: rect)
+ 		}
+ 
+-		let rows = buildRows(
++		let characters = Array(configuration.characters.prefix(256))
++		let indices = glyphIndices(
+ 			from: pixels,
+-			columns: targetSize.columns,
+-			rows: targetSize.rows,
+-			characters: configuration.characters
++			count: pixelCount,
++			rampCount: characters.count
+ 		)
+ 
+ 		return AsciiMediaFrame(
+-			rows: rows,
++			indices: indices,
+ 			columns: targetSize.columns,
+-			cellSize: configuration.cellSize
++			rows: targetSize.rows,
++			cellSize: configuration.cellSize,
++			fontSize: configuration.fontSize,
++			characters: characters
+ 		)
+ 	}
+ 
+@@ -896,27 +987,21 @@ private enum AsciiRasterizer {
+ 		return (columns, max(1, rows))
+ 	}
+ 
+-	nonisolated private static func buildRows(
++	nonisolated private static func glyphIndices(
+ 		from pixels: [UInt8],
+-		columns: Int,
+-		rows: Int,
+-		characters: [Character]
+-	) -> [String] {
+-		let ramp = characters
+-		let maxIndex = max(0, ramp.count - 1)
+-
+-		return (0..<rows).map { row in
+-			var line = ""
+-			line.reserveCapacity(columns)
+-
+-			for column in 0..<columns {
+-				let luminance = Double(pixels[row * columns + column]) / 255
+-				let index = Int(((1 - luminance) * Double(maxIndex)).rounded())
+-				line.append(ramp[min(max(index, 0), maxIndex)])
+-			}
+-
+-			return line
++		count: Int,
++		rampCount: Int
++	) -> [UInt8] {
++		let maxIndex = max(0, rampCount - 1)
++		var indices = [UInt8](repeating: 0, count: count)
++		guard maxIndex > 0 else { return indices }
++
++		for offset in 0..<count {
++			let luminance = Double(pixels[offset]) / 255
++			let index = Int(((1 - luminance) * Double(maxIndex)).rounded())
++			indices[offset] = UInt8(min(max(index, 0), maxIndex))
+ 		}
++		return indices
+ 	}
+ }
+ 

@@ -1,0 +1,126 @@
+diff --git a/magoSanduiche.xcodeproj/project.pbxproj b/magoSanduiche.xcodeproj/project.pbxproj
+index 4702278..bbbc3d8 100644
+--- a/magoSanduiche.xcodeproj/project.pbxproj
++++ b/magoSanduiche.xcodeproj/project.pbxproj
+@@ -7,8 +7,8 @@
+ 	objects = {
+ 
+ /* Begin PBXBuildFile section */
+-		5B979D052EE89ABD008A6E88 /* ExampleCode in Frameworks */ = {isa = PBXBuildFile; productRef = 5B979D042EE89ABD008A6E88 /* ExampleCode */; };
+-		5B979D072EE89ABD008A6E88 /* OpenAISession in Frameworks */ = {isa = PBXBuildFile; productRef = 5B979D062EE89ABD008A6E88 /* OpenAISession */; };
++		5B235C4F2EF41F1100750B44 /* ExampleCode in Frameworks */ = {isa = PBXBuildFile; productRef = 5B235C4E2EF41F1100750B44 /* ExampleCode */; };
++		5B235C512EF41F1100750B44 /* OpenAISession in Frameworks */ = {isa = PBXBuildFile; productRef = 5B235C502EF41F1100750B44 /* OpenAISession */; };
+ /* End PBXBuildFile section */
+ 
+ /* Begin PBXContainerItemProxy section */
+@@ -39,6 +39,11 @@
+ 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+ 			membershipExceptions = (
+ 				Info.plist,
++				lib/SwiftAgent/.vscode/settings.json,
++				lib/SwiftAgent/agents/.gitignore,
++				lib/SwiftAgent/agents/guidelines/changelog.md,
++				lib/SwiftAgent/agents/guidelines/commit.md,
++				lib/SwiftAgent/agents/README.md,
+ 			);
+ 			target = 5BE1F2FF2EDE1B62004ACDF5 /* magoSanduiche */;
+ 		};
+@@ -70,8 +75,8 @@
+ 			isa = PBXFrameworksBuildPhase;
+ 			buildActionMask = 2147483647;
+ 			files = (
+-				5B979D052EE89ABD008A6E88 /* ExampleCode in Frameworks */,
+-				5B979D072EE89ABD008A6E88 /* OpenAISession in Frameworks */,
++				5B235C4F2EF41F1100750B44 /* ExampleCode in Frameworks */,
++				5B235C512EF41F1100750B44 /* OpenAISession in Frameworks */,
+ 			);
+ 			runOnlyForDeploymentPostprocessing = 0;
+ 		};
+@@ -132,8 +137,8 @@
+ 			);
+ 			name = magoSanduiche;
+ 			packageProductDependencies = (
+-				5B979D042EE89ABD008A6E88 /* ExampleCode */,
+-				5B979D062EE89ABD008A6E88 /* OpenAISession */,
++				5B235C4E2EF41F1100750B44 /* ExampleCode */,
++				5B235C502EF41F1100750B44 /* OpenAISession */,
+ 			);
+ 			productName = magoSanduiche;
+ 			productReference = 5BE1F3002EDE1B62004ACDF5 /* magoSanduiche.app */;
+@@ -218,7 +223,7 @@
+ 			mainGroup = 5BE1F2F72EDE1B62004ACDF5;
+ 			minimizedProjectReferenceProxies = 1;
+ 			packageReferences = (
+-				5B979D032EE89ABD008A6E88 /* XCRemoteSwiftPackageReference "SwiftAgent" */,
++				5B235C4D2EF41F1100750B44 /* XCLocalSwiftPackageReference "magoSanduiche/lib/SwiftAgent" */,
+ 			);
+ 			preferredProjectObjectVersion = 77;
+ 			productRefGroup = 5BE1F3012EDE1B62004ACDF5 /* Products */;
+@@ -628,26 +633,20 @@
+ 		};
+ /* End XCConfigurationList section */
+ 
+-/* Begin XCRemoteSwiftPackageReference section */
+-		5B979D032EE89ABD008A6E88 /* XCRemoteSwiftPackageReference "SwiftAgent" */ = {
+-			isa = XCRemoteSwiftPackageReference;
+-			repositoryURL = "https://github.com/SwiftedMind/SwiftAgent.git";
+-			requirement = {
+-				branch = main;
+-				kind = branch;
+-			};
++/* Begin XCLocalSwiftPackageReference section */
++		5B235C4D2EF41F1100750B44 /* XCLocalSwiftPackageReference "magoSanduiche/lib/SwiftAgent" */ = {
++			isa = XCLocalSwiftPackageReference;
++			relativePath = magoSanduiche/lib/SwiftAgent;
+ 		};
+-/* End XCRemoteSwiftPackageReference section */
++/* End XCLocalSwiftPackageReference section */
+ 
+ /* Begin XCSwiftPackageProductDependency section */
+-		5B979D042EE89ABD008A6E88 /* ExampleCode */ = {
++		5B235C4E2EF41F1100750B44 /* ExampleCode */ = {
+ 			isa = XCSwiftPackageProductDependency;
+-			package = 5B979D032EE89ABD008A6E88 /* XCRemoteSwiftPackageReference "SwiftAgent" */;
+ 			productName = ExampleCode;
+ 		};
+-		5B979D062EE89ABD008A6E88 /* OpenAISession */ = {
++		5B235C502EF41F1100750B44 /* OpenAISession */ = {
+ 			isa = XCSwiftPackageProductDependency;
+-			package = 5B979D032EE89ABD008A6E88 /* XCRemoteSwiftPackageReference "SwiftAgent" */;
+ 			productName = OpenAISession;
+ 		};
+ /* End XCSwiftPackageProductDependency section */
+diff --git a/magoSanduiche.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved b/magoSanduiche.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
+index 21d0b66..ea373a7 100644
+--- a/magoSanduiche.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
++++ b/magoSanduiche.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
+@@ -1,5 +1,5 @@
+ {
+-  "originHash" : "ea7fd64a52b36e5491299a35516dff4105c3fd82ac6f5404a579e009d3633453",
++  "originHash" : "ac607de35c217b2131468b5b0acffd96736d51377beee7ceb0356ed29097b6d4",
+   "pins" : [
+     {
+       "identity" : "eventsource",
+@@ -45,15 +45,6 @@
+         "revision" : "4799286537280063c85a32f09884cfbca301b1a1",
+         "version" : "602.0.0"
+       }
+-    },
+-    {
+-      "identity" : "swiftagent",
+-      "kind" : "remoteSourceControl",
+-      "location" : "https://github.com/SwiftedMind/SwiftAgent.git",
+-      "state" : {
+-        "branch" : "main",
+-        "revision" : "fcc42fbb274de0372688019bbee8100715fdbb87"
+-      }
+     }
+   ],
+   "version" : 3
+diff --git a/magoSanduiche/lib/SwiftAgent b/magoSanduiche/lib/SwiftAgent
+new file mode 160000
+index 0000000..fcc42fb
+--- /dev/null
++++ b/magoSanduiche/lib/SwiftAgent
+@@ -0,0 +1 @@
++Subproject commit fcc42fbb274de0372688019bbee8100715fdbb87

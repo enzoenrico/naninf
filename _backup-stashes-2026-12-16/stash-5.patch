@@ -1,0 +1,642 @@
+diff --git a/magoSanduiche/Features/Game/Components/AsciiProgressBar.swift b/magoSanduiche/Features/Game/Components/AsciiProgressBar.swift
+index 765a95c..a29e22b 100644
+--- a/magoSanduiche/Features/Game/Components/AsciiProgressBar.swift
++++ b/magoSanduiche/Features/Game/Components/AsciiProgressBar.swift
+@@ -42,6 +42,8 @@ struct AsciiProgressBar: View {
+ 	var progress: Int
+ 	var maxProgress: Int = 18
+ 
++	@State private var valuePulse = false
++
+ 	init(_ barType: BarTypes, progress: Int = 2, maxProgress: Int = 18) {
+ 		self.barType = barType
+ 		self.progress = progress
+@@ -66,9 +68,23 @@ struct AsciiProgressBar: View {
+ 				.monospacedDigit()
+ 		}
+ 		.frame(maxWidth: .infinity, maxHeight: 25)
++		.opacity(valuePulse && !reduceMotion ? 0.9 : 1)
++		.animation(TerminalMotion.animation(reduceMotion, TerminalMotion.focusPulseAnimation), value: valuePulse)
+ 		.animation(TerminalMotion.animation(reduceMotion, TerminalMotion.panelAnimation), value: progress)
+ 		.accessibilityLabel(String(format: String(localized: "nan_progressbar_a11y"), barType.label, clampedProgress, maxProgress))
+ 		.enableInjection()
++		.onChange(of: progress) { oldValue, newValue in
++			guard oldValue != newValue else { return }
++			guard reduceMotion == false else { return }
++			valuePulse = true
++			Task {
++				try? await Task.sleep(for: .milliseconds(165))
++				guard !Task.isCancelled else { return }
++				await MainActor.run {
++					valuePulse = false
++				}
++			}
++		}
+ 	}
+ 
+ 	#if DEBUG
+diff --git a/magoSanduiche/Features/Game/Components/ContextualButton.swift b/magoSanduiche/Features/Game/Components/ContextualButton.swift
+index a0b90a3..5743d1f 100644
+--- a/magoSanduiche/Features/Game/Components/ContextualButton.swift
++++ b/magoSanduiche/Features/Game/Components/ContextualButton.swift
+@@ -104,11 +104,19 @@ private struct TerminalButtonStyle: ButtonStyle {
+ 			)
+ 			.scaleEffect(configuration.isPressed ? TerminalMotion.pressScale : 1)
+ 			.opacity(isLoading ? 0.78 : 1)
+-			.shadow(color: Color.accent.opacity(configuration.isPressed ? 0.18 : 0.35), radius: 10)
++			.shadow(
++				color: Color.accent.opacity(buttonGlowOpacity(isPressed: configuration.isPressed)),
++				radius: configuration.isPressed ? 6 : 10
++			)
+ 			.animation(
+ 				TerminalMotion.animation(reduceMotion, TerminalMotion.quickPressAnimation),
+ 				value: configuration.isPressed)
+ 	}
++
++	private func buttonGlowOpacity(isPressed: Bool) -> Double {
++		if isPressed { return 0.2 }
++		return isLoading ? 0.22 : 0.34
++	}
+ }
+ 
+ struct TintedIconLabelStyle: LabelStyle {
+diff --git a/magoSanduiche/Features/Game/Components/GameHeader.swift b/magoSanduiche/Features/Game/Components/GameHeader.swift
+index f259861..10dc16f 100644
+--- a/magoSanduiche/Features/Game/Components/GameHeader.swift
++++ b/magoSanduiche/Features/Game/Components/GameHeader.swift
+@@ -14,6 +14,8 @@ struct GameHeader: View {
+ 	var maxHealth: Int
+ 	var maxMana: Int
+ 	var phase: GameUIPhase
++	/// Bumps on phase transitions so the HUD border can “tick” like DOS status rails.
++	var phaseFlashToken: Int
+ 
+ 	init(
+ 		onBack: (() -> Void)? = nil,
+@@ -21,7 +23,8 @@ struct GameHeader: View {
+ 		mana: Int = 14,
+ 		maxHealth: Int = 18,
+ 		maxMana: Int = 18,
+-		phase: GameUIPhase = .reading
++		phase: GameUIPhase = .reading,
++		phaseFlashToken: Int = 0
+ 	) {
+ 		self.onBack = onBack
+ 		self.health = health
+@@ -29,6 +32,7 @@ struct GameHeader: View {
+ 		self.maxHealth = maxHealth
+ 		self.maxMana = maxMana
+ 		self.phase = phase
++		self.phaseFlashToken = phaseFlashToken
+ 	}
+ 
+ 	var body: some View {
+@@ -51,6 +55,7 @@ struct GameHeader: View {
+ 			}
+ 			.padding(8)
+ 			.drawBorder(onBack == nil ? "> BACK" : nil, color: statusColor, lineWidth: 2)
++			.terminalOpacityPulse(trigger: phaseFlashToken)
+ 			.accessibilityElement(children: .combine)
+ 		}
+ 		.enableInjection()
+diff --git a/magoSanduiche/Features/Game/Components/InputBox.swift b/magoSanduiche/Features/Game/Components/InputBox.swift
+index 24410f7..c41bb17 100644
+--- a/magoSanduiche/Features/Game/Components/InputBox.swift
++++ b/magoSanduiche/Features/Game/Components/InputBox.swift
+@@ -48,11 +48,13 @@ struct InputBox: View {
+ 		.padding(.horizontal, 10)
+ 		.padding(.vertical, 12)
+ 		.background(isFocused ? Color.terminalActiveSurface : Color.terminalSurface)
++		.animation(TerminalMotion.animation(reduceMotion, TerminalMotion.focusPulseAnimation), value: isFocused)
+ 		.drawBorder(
+ 			isFocused ? String(localized: "nan_input_border_focused") : nil,
+ 			color: isDisabled ? Color.terminalMutedText : Color.accent,
+ 			lineWidth: isFocused ? 2 : 1
+ 		)
++		.animation(TerminalMotion.animation(reduceMotion, TerminalMotion.focusPulseAnimation), value: isFocused)
+ 		.opacity(isDisabled ? 0.65 : 1)
+ 		.shakeOnInvalid(invalidAttempts: invalidAttempts, isEnabled: !reduceMotion)
+ 		.onAppear {
+diff --git a/magoSanduiche/Features/Game/GameView.swift b/magoSanduiche/Features/Game/GameView.swift
+index 355e8c9..b068a45 100644
+--- a/magoSanduiche/Features/Game/GameView.swift
++++ b/magoSanduiche/Features/Game/GameView.swift
+@@ -43,6 +43,7 @@ struct GameSessionView: View {
+ 	@State private var tipsConfigured = false
+ 	@State private var inlineResponseStatus: ResponseStatus?
+ 	@State private var inlineStatusDismissTask: Task<Void, Never>?
++	@State private var headerPhaseFlashToken = 0
+ 	@Environment(\.accessibilityReduceMotion) private var reduceMotion
+ 
+ 	@AppStorage("hasSeenGameTips") private var hasSeenGameTips = false
+@@ -88,7 +89,8 @@ struct GameSessionView: View {
+ 					mana: vm.mana,
+ 					maxHealth: vm.maxHealth,
+ 					maxMana: vm.maxMana,
+-					phase: vm.uiPhase
++					phase: vm.uiPhase,
++					phaseFlashToken: headerPhaseFlashToken
+ 				)
+ 				.popoverTipIf(statBarsTip, arrowEdge: .bottom, when: shouldShowTips)
+ 				.zIndex(2)
+@@ -100,6 +102,7 @@ struct GameSessionView: View {
+ 				}
+ 			}
+ 		}
++		.environment(\.terminalBackdropPulseActive, vm.loading)
+ 		.animation(
+ 			TerminalMotion.animation(reduceMotion, TerminalMotion.panelAnimation), value: inlineResponseStatus?.id
+ 		)
+@@ -122,6 +125,7 @@ struct GameSessionView: View {
+ 			configureTipsIfNeeded(shouldShowTips: shouldShowTips)
+ 		}
+ 		.onChange(of: vm.uiPhase) { _, newPhase in
++			headerPhaseFlashToken += 1
+ 			presentInlineStatus(for: newPhase)
+ 		}
+ 		#if DEBUG
+@@ -321,6 +325,7 @@ struct GameSessionView: View {
+ 		guard !vm.loading else { return }
+ 		guard vm.contextAction == .write else { return }
+ 
++		TerminalHaptics.playSoftImpact(reduceMotion: reduceMotion)
+ 		TerminalMotion.perform(reduceMotion: reduceMotion, animation: TerminalMotion.panelAnimation) {
+ 			coordinator.handleContextualAction(vm.contextAction) {
+ 				vm.getResponse(for: choice)
+diff --git a/magoSanduiche/Features/Game/GameViewModel.swift b/magoSanduiche/Features/Game/GameViewModel.swift
+index 3bed64a..f6b42ef 100644
+--- a/magoSanduiche/Features/Game/GameViewModel.swift
++++ b/magoSanduiche/Features/Game/GameViewModel.swift
+@@ -145,6 +145,7 @@ final class GameViewModel {
+ 			let finalRoll = Int.random(in: 1...20)
+ 			diceValue = finalRoll
+ 			resolveDiceRoll(finalRoll)
++			TerminalHaptics.playDiceReveal(roll: finalRoll, reduceMotion: reduceMotion)
+ 			AppAnalytics.capture(
+ 				"dice_roll_completed",
+ 				properties: [
+diff --git a/magoSanduiche/Features/Game/Subviews/DicePromptView.swift b/magoSanduiche/Features/Game/Subviews/DicePromptView.swift
+index 04b0dbb..cb98909 100644
+--- a/magoSanduiche/Features/Game/Subviews/DicePromptView.swift
++++ b/magoSanduiche/Features/Game/Subviews/DicePromptView.swift
+@@ -14,6 +14,8 @@ struct DicePromptView: View {
+ 	let resultText: String
+ 	let isRolling: Bool
+ 
++	@State private var settlePop = false
++
+ 	var body: some View {
+ 		VStack(alignment: .leading, spacing: 16) {
+ 			TerminalStatusStrip(phase: .rollingDice, isLoading: isRolling)
+@@ -26,8 +28,10 @@ struct DicePromptView: View {
+ 					.frame(width: 96, height: 96)
+ 					.background(Color.terminalActiveSurface)
+ 					.drawBorder(String(localized: "nan_dice_panel_title"), color: isRolling ? .terminalWarning : .accent, lineWidth: 2)
+-					.scaleEffect(isRolling && !reduceMotion ? 1.04 : 1)
++					.scaleEffect(diceFaceScale)
+ 					.animation(TerminalMotion.animation(reduceMotion, TerminalMotion.quickPressAnimation), value: diceValue)
++					.animation(TerminalMotion.animation(reduceMotion, TerminalMotion.focusPulseAnimation), value: settlePop)
++					.animation(TerminalMotion.animation(reduceMotion, TerminalMotion.quickPressAnimation), value: isRolling)
+ 
+ 				VStack(alignment: .leading, spacing: 8) {
+ 					Text(isRolling ? String(localized: "nan_dice_flavor_rolling") : String(localized: "nan_dice_flavor_idle"))
+@@ -41,5 +45,23 @@ struct DicePromptView: View {
+ 			.frame(maxWidth: .infinity, alignment: .leading)
+ 		}
+ 		.padding(12)
++		.onChange(of: isRolling) { _, rolling in
++			guard rolling == false else { return }
++			guard reduceMotion == false else { return }
++			settlePop = true
++			Task {
++				try? await Task.sleep(for: .milliseconds(150))
++				guard !Task.isCancelled else { return }
++				await MainActor.run {
++					settlePop = false
++				}
++			}
++		}
++	}
++
++	private var diceFaceScale: CGFloat {
++		if isRolling && !reduceMotion { return 1.04 }
++		if settlePop && !reduceMotion { return 1.028 }
++		return 1
+ 	}
+ }
+diff --git a/magoSanduiche/Features/Game/Subviews/InlineResponseStatusRow.swift b/magoSanduiche/Features/Game/Subviews/InlineResponseStatusRow.swift
+index ef251b6..893563a 100644
+--- a/magoSanduiche/Features/Game/Subviews/InlineResponseStatusRow.swift
++++ b/magoSanduiche/Features/Game/Subviews/InlineResponseStatusRow.swift
+@@ -84,5 +84,6 @@ struct InlineResponseStatusRow: View {
+ 				? String(localized: "nan_inline_status_swipe_hint")
+ 				: String(localized: "nan_inline_status_wait_hint")
+ 		)
++		.terminalAppearPulse(if: status.isTemporary)
+ 	}
+ }
+diff --git a/magoSanduiche/Features/Game/Subviews/TerminalBackdrop.swift b/magoSanduiche/Features/Game/Subviews/TerminalBackdrop.swift
+index dafec35..2b7035c 100644
+--- a/magoSanduiche/Features/Game/Subviews/TerminalBackdrop.swift
++++ b/magoSanduiche/Features/Game/Subviews/TerminalBackdrop.swift
+@@ -8,6 +8,9 @@
+ import SwiftUI
+ 
+ struct TerminalBackdrop: View {
++	@Environment(\.accessibilityReduceMotion) private var reduceMotion
++	@Environment(\.terminalBackdropPulseActive) private var pulseActive
++
+ 	var body: some View {
+ 		ZStack {
+ 			Color.background
+@@ -22,14 +25,33 @@ struct TerminalBackdrop: View {
+ 				endPoint: .bottomTrailing
+ 			)
+ 
++			scanlines
++		}
++	}
++
++	private var scanlines: some View {
++		TimelineView(.animation(minimumInterval: pulseInterval)) { timeline in
++			let t = timeline.date.timeIntervalSinceReferenceDate
++			let wave = pulseActive && !reduceMotion ? sin(t * 2.85) : 0
++			let opacity = 0.28 + wave * 0.065
++			let yNudge = pulseActive && !reduceMotion ? CGFloat(sin(t * 1.95)) * 1.35 : 0
++
+ 			VStack(spacing: 7) {
+-				ForEach(0..<80, id: \.self) { _ in
++				ForEach(0 ..< 80, id: \.self) { _ in
+ 					Rectangle()
+ 						.fill(Color.terminalGrid)
+ 						.frame(height: 1)
+ 				}
+ 			}
+-			.opacity(0.28)
++			.opacity(opacity)
++			.offset(y: yNudge)
++		}
++	}
++
++	private var pulseInterval: TimeInterval {
++		if reduceMotion || !pulseActive {
++			return 60 * 60 * 24
+ 		}
++		return 1.0 / 24.0
+ 	}
+ }
+diff --git a/magoSanduiche/Features/Game/Subviews/TerminalStatusStrip.swift b/magoSanduiche/Features/Game/Subviews/TerminalStatusStrip.swift
+index 7bb094d..021493e 100644
+--- a/magoSanduiche/Features/Game/Subviews/TerminalStatusStrip.swift
++++ b/magoSanduiche/Features/Game/Subviews/TerminalStatusStrip.swift
+@@ -8,9 +8,13 @@
+ import SwiftUI
+ 
+ struct TerminalStatusStrip: View {
++	@Environment(\.accessibilityReduceMotion) private var reduceMotion
++
+ 	let phase: GameUIPhase
+ 	let isLoading: Bool
+ 
++	@State private var borderEmphasis = false
++
+ 	var body: some View {
+ 		HStack(spacing: 8) {
+ 			Text(phase.statusLine)
+@@ -33,7 +37,23 @@ struct TerminalStatusStrip: View {
+ 		.padding(.horizontal, 10)
+ 		.padding(.vertical, 8)
+ 		.background(Color.terminalSurface)
+-		.drawBorder(nil, color: statusColor.opacity(0.8), lineWidth: 1)
++		.drawBorder(nil, color: statusColor.opacity(borderEmphasis ? 1 : 0.82), lineWidth: borderEmphasis ? 2 : 1)
++		.animation(TerminalMotion.animation(reduceMotion, TerminalMotion.statusTickAnimation), value: borderEmphasis)
++		.onChange(of: phase) { _, _ in
++			pulseBorderBriefly()
++		}
++	}
++
++	private func pulseBorderBriefly() {
++		guard !reduceMotion else { return }
++		borderEmphasis = true
++		Task {
++			try? await Task.sleep(for: .milliseconds(140))
++			guard !Task.isCancelled else { return }
++			await MainActor.run {
++				borderEmphasis = false
++			}
++		}
+ 	}
+ 
+ 	private var statusColor: Color {
+diff --git a/magoSanduiche/Features/Home/PlayerHomeView.swift b/magoSanduiche/Features/Home/PlayerHomeView.swift
+index f976aec..841fcf1 100644
+--- a/magoSanduiche/Features/Home/PlayerHomeView.swift
++++ b/magoSanduiche/Features/Home/PlayerHomeView.swift
+@@ -8,10 +8,6 @@
+ import Foundation
+ import SwiftUI
+ 
+-#if canImport(UIKit)
+-	import UIKit
+-#endif
+-
+ struct PlayerHomeView: View {
+ 	@Environment(AppCoordinator.self) private var coordinator
+ 	@Environment(\.accessibilityReduceMotion) private var reduceMotion
+@@ -138,19 +134,11 @@ struct PlayerHomeView: View {
+ 	}
+ 
+ 	private func triggerSelectionHaptic() {
+-		guard !reduceMotion else { return }
+-		#if canImport(UIKit)
+-			let generator = UISelectionFeedbackGenerator()
+-			generator.selectionChanged()
+-		#endif
++		TerminalHaptics.playSelection(reduceMotion: reduceMotion)
+ 	}
+ 
+ 	private func triggerImpactHaptic() {
+-		guard !reduceMotion else { return }
+-		#if canImport(UIKit)
+-			let generator = UIImpactFeedbackGenerator(style: .soft)
+-			generator.impactOccurred()
+-		#endif
++		TerminalHaptics.playSoftImpact(reduceMotion: reduceMotion)
+ 	}
+ 
+ 	private var appVersion: String {
+diff --git a/magoSanduiche/Features/Home/Subviews/HomeHeroBanner.swift b/magoSanduiche/Features/Home/Subviews/HomeHeroBanner.swift
+index fbf6ff8..22c23cb 100644
+--- a/magoSanduiche/Features/Home/Subviews/HomeHeroBanner.swift
++++ b/magoSanduiche/Features/Home/Subviews/HomeHeroBanner.swift
+@@ -11,13 +11,20 @@ struct HomeHeroBanner: View {
+ 	let tagline: String
+ 
+ 	var body: some View {
+-		VStack(alignment: .leading) {
++		VStack(alignment: .leading, spacing: Spacing.sm) {
+ 			AsciiMediaView(catalogVideoNamed: "mageOpening")
+ 				.asciiScaleMode(.fill)
+ 				.asciiColumns(228)
+ 				.asciiFontSize(8)
+ 				.frame(maxWidth: .infinity, maxHeight: .infinity)
+ 				.padding(.vertical, Spacing.layoutTop)
++				.padding(6)
++				.drawBorder(
++					String(localized: "nan_home_hero_video_border_title"),
++					color: Color.terminalMana.opacity(0.52),
++					lineWidth: 1,
++					animate: false
++				)
+ 
+ 			HStack(alignment: .firstTextBaseline, spacing: 0) {
+ 				TypeWriterView(tagline, embedsScrollView: false, lineLimit: 2)
+diff --git a/magoSanduiche/Features/Home/Subviews/HomeMenuRow.swift b/magoSanduiche/Features/Home/Subviews/HomeMenuRow.swift
+index 0e59909..847f39b 100644
+--- a/magoSanduiche/Features/Home/Subviews/HomeMenuRow.swift
++++ b/magoSanduiche/Features/Home/Subviews/HomeMenuRow.swift
+@@ -114,19 +114,27 @@ struct HomeMenuRow: View {
+ 		ZStack(alignment: .leading) {
+ 			Text(" ")
+ 				.font(.monocraft(relativeTo: .headline, weight: .bold))
+-				.frame(width: 16, alignment: .leading)
++				.frame(width: 28, alignment: .leading)
+ 
+ 			if isFocused {
+-				HStack(spacing: 0) {
++				HStack(spacing: 2) {
+ 					Text(">")
+ 						.font(.monocraft(relativeTo: .headline, weight: .bold))
+ 						.foregroundStyle(Color.terminalWarning)
++					TerminalCursor(
++						symbol: TerminalMotion.blockCursorSymbol,
++						textStyle: .headline,
++						weight: .bold,
++						color: Color.terminalWarning,
++						dimOpacity: 0.14
++					)
++					.frame(width: 10, alignment: .leading)
+ 				}
+-				.frame(width: 16, alignment: .leading)
++				.frame(width: 28, alignment: .leading)
+ 				.accessibilityHidden(true)
+ 			}
+ 		}
+-		.frame(width: 16)
++		.frame(width: 28)
+ 	}
+ }
+ 
+@@ -142,6 +150,11 @@ private struct HomeMenuRowButtonStyle: ButtonStyle {
+ 
+ 		return configuration.label
+ 			.background(.thinMaterial)
++			.overlay {
++				if isFocused {
++					Color.terminalActiveSurface.opacity(0.22)
++				}
++			}
+ 			.drawBorder(nil, color: borderColor, lineWidth: lineWidth, animate: true)
+ 			.scaleEffect(configuration.isPressed ? TerminalMotion.pressScale : 1)
+ 			.animation(
+diff --git a/magoSanduiche/Resources/Localizable.xcstrings b/magoSanduiche/Resources/Localizable.xcstrings
+index 8199aae..f91bf6b 100644
+--- a/magoSanduiche/Resources/Localizable.xcstrings
++++ b/magoSanduiche/Resources/Localizable.xcstrings
+@@ -1524,6 +1524,22 @@
+         }
+       }
+     },
++    "nan_home_hero_video_border_title" : {
++      "localizations" : {
++        "en" : {
++          "stringUnit" : {
++            "state" : "translated",
++            "value" : "C:\\\\MAGO\\\\DISPLAY.EXE"
++          }
++        },
++        "pt-BR" : {
++          "stringUnit" : {
++            "state" : "translated",
++            "value" : "C:\\\\MAGO\\\\DISPLAY.EXE"
++          }
++        }
++      }
++    },
+     "nan_home_menu_voiceover_hint" : {
+       "localizations" : {
+         "en" : {
+diff --git a/magoSanduiche/Shared/Feedback/TerminalHaptics.swift b/magoSanduiche/Shared/Feedback/TerminalHaptics.swift
+index 465cf1c..cdb1991 100644
+--- a/magoSanduiche/Shared/Feedback/TerminalHaptics.swift
++++ b/magoSanduiche/Shared/Feedback/TerminalHaptics.swift
+@@ -10,8 +10,27 @@ import Foundation
+ #endif
+ 
+ enum TerminalHaptics {
++	static func playSelection(reduceMotion: Bool) {
++		guard !reduceMotion else { return }
++		#if os(iOS)
++			let generator = UISelectionFeedbackGenerator()
++			generator.prepare()
++			generator.selectionChanged()
++		#endif
++	}
++
++	static func playSoftImpact(reduceMotion: Bool) {
++		guard !reduceMotion else { return }
++		#if os(iOS)
++			let generator = UIImpactFeedbackGenerator(style: .soft)
++			generator.prepare()
++			generator.impactOccurred()
++		#endif
++	}
++
+ 	/// One medium “land”, then tier-specific follow-through after a breather (~50ms).
+-	static func playDiceReveal(roll: Int) {
++	static func playDiceReveal(roll: Int, reduceMotion: Bool = false) {
++		guard !reduceMotion else { return }
+ 		#if os(iOS)
+ 			let tier = DiceOutcomeTier(roll: roll)
+ 			let landing = UIImpactFeedbackGenerator(style: .medium)
+diff --git a/magoSanduiche/Shared/Views/TerminalMotion.swift b/magoSanduiche/Shared/Views/TerminalMotion.swift
+index b147f69..08f77dc 100644
+--- a/magoSanduiche/Shared/Views/TerminalMotion.swift
++++ b/magoSanduiche/Shared/Views/TerminalMotion.swift
+@@ -26,6 +26,12 @@ enum TerminalMotion {
+ 	/// Onboarding option toggle. Snappier than `panelAnimation` so multi-select
+ 	/// taps feel immediate even when several rows update in sequence.
+ 	static let optionToggleAnimation = Animation.snappy(duration: 0.22)
++	/// Brief emphasis when status lines / phase rails update (DOS “tick”).
++	static let statusTickAnimation = Animation.easeOut(duration: 0.14)
++	/// Focus and meter highlights — slightly slower than `quickPressAnimation`.
++	static let focusPulseAnimation = Animation.easeOut(duration: 0.18)
++	/// CRT wash / scanline breathing while the session waits on I/O.
++	static let crtAmbientAnimation = Animation.easeInOut(duration: 1.12).repeatForever(autoreverses: true)
+ 
+ 	/// Press scale used by every bordered or subtle button style. Keeping it as
+ 	/// a single constant prevents drift (0.98 vs 0.985 vs 0.99) across styles.
+@@ -71,6 +77,106 @@ enum TerminalMotion {
+ 	}
+ }
+ 
++// MARK: - Session backdrop (environment)
++
++private struct TerminalBackdropPulseKey: EnvironmentKey {
++	static let defaultValue = false
++}
++
++extension EnvironmentValues {
++	/// When true, `TerminalBackdrop` runs a subtle CRT-style intensity pulse (busy I/O).
++	var terminalBackdropPulseActive: Bool {
++		get { self[TerminalBackdropPulseKey.self] }
++		set { self[TerminalBackdropPulseKey.self] = newValue }
++	}
++}
++
++// MARK: - Micro-interaction modifiers
++
++private struct TerminalOpacityPulseModifier<T: Equatable>: ViewModifier {
++	@Environment(\.accessibilityReduceMotion) private var environmentReduceMotion
++
++	let trigger: T
++	/// When non-nil, pulses are skipped (e.g. parent already knows reduce motion).
++	var reduceMotionOverride: Bool?
++
++	@State private var dimmed = false
++
++	private var usesReduceMotion: Bool {
++		reduceMotionOverride ?? environmentReduceMotion
++	}
++
++	func body(content: Content) -> some View {
++		content
++			.opacity(dimmed && !usesReduceMotion ? 0.9 : 1)
++			.animation(TerminalMotion.animation(usesReduceMotion, TerminalMotion.statusTickAnimation), value: dimmed)
++			.onChange(of: trigger) { _, _ in
++				guard !usesReduceMotion else { return }
++				dimmed = true
++				Task {
++					try? await Task.sleep(for: .milliseconds(95))
++					guard !Task.isCancelled else { return }
++					await MainActor.run {
++						dimmed = false
++					}
++				}
++			}
++	}
++}
++
++private struct TerminalAppearPulseModifier: ViewModifier {
++	@Environment(\.accessibilityReduceMotion) private var reduceMotion
++
++	@State private var dimmed = false
++
++	func body(content: Content) -> some View {
++		content
++			.opacity(dimmed && !reduceMotion ? 0.88 : 1)
++			.animation(TerminalMotion.animation(reduceMotion, TerminalMotion.statusTickAnimation), value: dimmed)
++			.onAppear {
++				guard !reduceMotion else { return }
++				dimmed = true
++				Task {
++					try? await Task.sleep(for: .milliseconds(110))
++					guard !Task.isCancelled else { return }
++					await MainActor.run {
++						dimmed = false
++					}
++				}
++			}
++	}
++}
++
++extension View {
++	/// Single ease-out opacity dip when `trigger` changes (phase ticks, counters).
++	func terminalOpacityPulse<T: Equatable>(trigger: T, reduceMotion: Bool? = nil) -> some View {
++		modifier(TerminalOpacityPulseModifier(trigger: trigger, reduceMotionOverride: reduceMotion))
++	}
++
++	/// One-shot opacity pulse on first appear (temporary status chips).
++	func terminalAppearPulse() -> some View {
++		modifier(TerminalAppearPulseModifier())
++	}
++
++	/// Like `terminalAppearPulse()`, but only when `condition` is true (avoids motion on persistent status rails).
++	@ViewBuilder
++	func terminalAppearPulse(if condition: Bool) -> some View {
++		if condition {
++			modifier(TerminalAppearPulseModifier())
++		} else {
++			self
++		}
++	}
++
++	func terminalPanelTransition(edge: Edge = .bottom) -> some View {
++		modifier(TerminalPanelTransitionModifier(edge: edge))
++	}
++
++	func terminalTextTransition(edge: Edge = .bottom) -> some View {
++		modifier(TerminalTextTransitionModifier(edge: edge))
++	}
++}
++
+ enum TerminalGlyphLoaderStyle {
+ 	case dots
+ 	case spinner
+@@ -197,16 +303,6 @@ struct TerminalCursor: View {
+ 	}
+ }
+ 
+-extension View {
+-	func terminalPanelTransition(edge: Edge = .bottom) -> some View {
+-		modifier(TerminalPanelTransitionModifier(edge: edge))
+-	}
+-
+-	func terminalTextTransition(edge: Edge = .bottom) -> some View {
+-		modifier(TerminalTextTransitionModifier(edge: edge))
+-	}
+-}
+-
+ private struct TerminalPanelTransitionModifier: ViewModifier {
+ 	@Environment(\.accessibilityReduceMotion) private var reduceMotion
+ 

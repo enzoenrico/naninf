@@ -1,0 +1,51 @@
+diff --git a/magoSanduiche/Features/Game/Subviews/DicePromptView.swift b/magoSanduiche/Features/Game/Subviews/DicePromptView.swift
+index a43ac63..73c3c4c 100644
+--- a/magoSanduiche/Features/Game/Subviews/DicePromptView.swift
++++ b/magoSanduiche/Features/Game/Subviews/DicePromptView.swift
+@@ -18,22 +18,30 @@ struct DicePromptView: View {
+ 	var body: some View {
+ 		VStack(alignment: .leading, spacing: 16) {
+ 			HStack(alignment: .center, spacing: 18) {
+-				Text("\(diceValue)")
+-					.font(.monocraft(relativeTo: .largeTitle, weight: .bold))
+-					.foregroundStyle(dieForegroundColor)
+-					.monospacedDigit()
+-					.frame(width: 96, height: 96)
+-					.background(Color.terminalActiveSurface)
+-					.drawBorder(
+-						String(localized: "nan_dice_panel_title"),
+-						color: dieBorderColor,
+-						lineWidth: 2,
+-						glowPreset: .subtle
+-					)
+-					.scaleEffect(dieScale)
+-					.opacity(dieOpacity)
+-					.animation(
+-						TerminalMotion.animation(reduceMotion, TerminalMotion.quickPressAnimation), value: diceValue)
++				ASCIIDicePromptGraphic(
++					roll: diceValue,
++					revealStage: revealStage,
++					reduceMotion: reduceMotion,
++					foreground: dieForegroundColor
++				)
++				.padding(10)
++				.frame(minWidth: 144, minHeight: 158)
++				.background(Color.terminalActiveSurface)
++				.drawBorder(
++					String(localized: "nan_dice_panel_title"),
++					color: dieBorderColor,
++					lineWidth: 2,
++					glowPreset: .subtle
++				)
++				.scaleEffect(dieScale)
++				.opacity(dieOpacity)
++				.animation(
++					TerminalMotion.animation(reduceMotion, TerminalMotion.quickPressAnimation),
++					value: diceValue
++				)
++				.accessibilityElement(children: .ignore)
++				.accessibilityLabel(String(localized: "nan_dice_panel_title"))
++				.accessibilityValue("\(diceValue)")
+ 
+ 				VStack(alignment: .leading, spacing: 8) {
+ 					Text(
