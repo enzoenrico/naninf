@@ -1,0 +1,1016 @@
+diff --git a/buildServer.json b/buildServer.json
+index a4fdb0a..9e4272d 100644
+--- a/buildServer.json
++++ b/buildServer.json
+@@ -12,8 +12,8 @@
+ 	"argv": [
+ 		"/opt/homebrew/bin/xcode-build-server"
+ 	],
+-	"workspace": "/Users/enzoenrico/code/academy/smorki/smorki.xcodeproj/project.xcworkspace",
+-	"build_root": "/Users/enzoenrico/Library/Developer/Xcode/DerivedData/smorki-ghgonxrymjiwpudckpigbbkvadsa",
+-	"scheme": "smorki",
++	"workspace": "/Users/enzoenrico/code/academy/published/magoSanduiche/magoSanduiche.xcodeproj/project.xcworkspace",
++	"build_root": "/Users/enzoenrico/Library/Developer/Xcode/DerivedData/magoSanduiche-bkvcqzunzvitagbeqfqzydkzcosz",
++	"scheme": "magoSanduiche",
+ 	"kind": "xcode"
+ }
+\ No newline at end of file
+diff --git a/magoSanduiche.xcodeproj/project.pbxproj b/magoSanduiche.xcodeproj/project.pbxproj
+index 135f9fc..ebc0350 100644
+--- a/magoSanduiche.xcodeproj/project.pbxproj
++++ b/magoSanduiche.xcodeproj/project.pbxproj
+@@ -424,8 +424,8 @@
+ 		5BE1F3222EDE1B63004ACDF5 /* Debug */ = {
+ 			isa = XCBuildConfiguration;
+ 			buildSettings = {
+-				ASSETCATALOG_COMPILER_APPICON_NAME = magosanduiche;
+-				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
++				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
++				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = accentColor;
+ 				CODE_SIGN_STYLE = Automatic;
+ 				CURRENT_PROJECT_VERSION = 1;
+ 				DEVELOPMENT_TEAM = H44FFVUCVV;
+@@ -439,8 +439,8 @@
+ 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+ 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+ 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
++				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
++				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
+ 				IPHONEOS_DEPLOYMENT_TARGET = 18.6;
+ 				LD_RUNPATH_SEARCH_PATHS = (
+ 					"$(inherited)",
+@@ -467,8 +467,8 @@
+ 		5BE1F3232EDE1B63004ACDF5 /* Release */ = {
+ 			isa = XCBuildConfiguration;
+ 			buildSettings = {
+-				ASSETCATALOG_COMPILER_APPICON_NAME = magosanduiche;
+-				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
++				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
++				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = accentColor;
+ 				CODE_SIGN_STYLE = Automatic;
+ 				CURRENT_PROJECT_VERSION = 1;
+ 				DEVELOPMENT_TEAM = H44FFVUCVV;
+@@ -481,8 +481,8 @@
+ 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+ 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+ 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
++				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
++				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
+ 				IPHONEOS_DEPLOYMENT_TARGET = 18.6;
+ 				LD_RUNPATH_SEARCH_PATHS = (
+ 					"$(inherited)",
+diff --git a/magoSanduiche/Extensions/DrawBorder.swift b/magoSanduiche/Extensions/DrawBorder.swift
+index f9db518..112d836 100644
+--- a/magoSanduiche/Extensions/DrawBorder.swift
++++ b/magoSanduiche/Extensions/DrawBorder.swift
+@@ -113,7 +113,7 @@ private struct DrawBorderModifierContent<Content: View>: View {
+ 										)
+ 									}
+ 								)
+-								.offset(x: -geo.size.width / 3, y: -geo.size.height / 2)
++								.offset(x: -geo.size.width / 3.5, y: -geo.size.height / 2)
+ 								.zIndex(1)
+ 						}
+ 					}
+@@ -122,6 +122,7 @@ private struct DrawBorderModifierContent<Content: View>: View {
+ 						labelFrame = dict[instanceId] ?? .zero
+ 					}
+ 				}
++				.allowsHitTesting(false)
+ 			}
+ 	}
+ 
+diff --git a/magoSanduiche/Features/Game/Components/ActionStack.swift b/magoSanduiche/Features/Game/Components/ActionStack.swift
+index bcb3059..0c5d4cb 100644
+--- a/magoSanduiche/Features/Game/Components/ActionStack.swift
++++ b/magoSanduiche/Features/Game/Components/ActionStack.swift
+@@ -18,10 +18,10 @@ struct ActionStack<Content: View>: View {
+ 	}
+ 
+ 	var body: some View {
+-		VStack(alignment: .center, spacing: 10) {
++		VStack(alignment: .leading, spacing: 10) {
+ 			content()
+ 				.drawBorder(title, lineWidth: 2)
+-				.frame(width: .infinity, height: .infinity)
++				.frame(maxWidth: .infinity, maxHeight: .infinity)
+ 		}
+ 		.enableInjection()
+ 	}
+diff --git a/magoSanduiche/Features/Game/Components/AsciiProgressBar.swift b/magoSanduiche/Features/Game/Components/AsciiProgressBar.swift
+index 51cbec9..463cd19 100644
+--- a/magoSanduiche/Features/Game/Components/AsciiProgressBar.swift
++++ b/magoSanduiche/Features/Game/Components/AsciiProgressBar.swift
+@@ -8,6 +8,10 @@
+ import SwiftUI
+ import Foundation
+ 
++#if canImport(UIKit)
++	import UIKit
++#endif
++
+ enum BarTypes: String {
+ 	case health
+ 	case mana
+@@ -61,7 +65,7 @@ struct AsciiProgressBar: View {
+ 				.foregroundStyle(barColor)
+ 				.monospacedDigit()
+ 		}
+-		.frame(maxWidth: .infinity, maxHeight: 25)
++		.frame(maxWidth: .infinity, minHeight: 25, alignment: .center)
+ 		.animation(TerminalMotion.animation(reduceMotion, TerminalMotion.panelAnimation), value: progress)
+ 		.accessibilityLabel(String(format: String(localized: "nan_progressbar_a11y"), barType.label, clampedProgress, maxProgress))
+ 		.enableInjection()
+@@ -85,14 +89,22 @@ struct AsciiProgressBar: View {
+ 		let maxProgress: Int
+ 
+ 		private let chars = ["█", "▓", "▒", "░"]
+-		private let fontSize: CGFloat = 16
+-		private var charWidth: CGFloat { fontSize * 0.65 }
++
++		private var barFontSize: CGFloat {
++			#if canImport(UIKit)
++				UIFontMetrics(forTextStyle: .caption1).scaledValue(for: 16)
++			#else
++				16
++			#endif
++		}
++
++		private var charWidth: CGFloat { barFontSize * 0.65 }
+ 
+ 		var body: some View {
+ 			GeometryReader { geo in
+ 				let charCount = max(1, Int(geo.size.width / charWidth))
+ 				Text(populateBar(charCount: charCount))
+-					.font(.monocraft(size: fontSize))
++					.font(.monocraft(size: barFontSize))
+ 					.frame(height: geo.size.height, alignment: .center)
+ 			}
+ 			.enableInjection()
+diff --git a/magoSanduiche/Features/Game/Components/ContextualButton.swift b/magoSanduiche/Features/Game/Components/ContextualButton.swift
+index 2cf1367..16bbe1d 100644
+--- a/magoSanduiche/Features/Game/Components/ContextualButton.swift
++++ b/magoSanduiche/Features/Game/Components/ContextualButton.swift
+@@ -36,7 +36,7 @@ struct ContextualButton: View {
+ 
+ 				Text(buttonTitle)
+ 					.font(.monocraft(relativeTo: .headline, weight: .semibold))
+-					.foregroundStyle(Color.accent)
++					.foregroundStyle(loadingForeground)
+ 			}
+ 			.padding(.horizontal, 12)
+ 			.padding(.vertical, 14)
+@@ -52,6 +52,10 @@ struct ContextualButton: View {
+ 		@ObserveInjection var forceRedraw
+ 	#endif
+ 
++	private var loadingForeground: Color {
++		isLoading ? Color.terminalWarning : Color.accent
++	}
++
+ 	private var buttonTitle: String {
+ 		if isLoading {
+ 			switch phase {
+@@ -94,15 +98,16 @@ private struct TerminalButtonStyle: ButtonStyle {
+ 	let isLoading: Bool
+ 
+ 	func makeBody(configuration: Configuration) -> some View {
+-		configuration.label
++		let accent = isLoading ? Color.terminalWarning : Color.accent
++		return configuration.label
+ 			.drawBorder(
+ 				nil,
+ 				color: isLoading ? Color.terminalWarning : Color.accent,
+ 				lineWidth: configuration.isPressed ? 3 : 2
+ 			)
+-			.scaleEffect(configuration.isPressed ? 0.985 : 1)
++			.scaleEffect(configuration.isPressed && !reduceMotion ? 0.985 : 1)
+ 			.opacity(isLoading ? 0.78 : 1)
+-			.shadow(color: Color.accent.opacity(configuration.isPressed ? 0.18 : 0.35), radius: 10)
++			.shadow(color: accent.opacity(configuration.isPressed ? 0.18 : 0.35), radius: 10)
+ 			.animation(TerminalMotion.animation(reduceMotion, TerminalMotion.quickPressAnimation), value: configuration.isPressed)
+ 	}
+ }
+diff --git a/magoSanduiche/Features/Game/Components/GameHeader.swift b/magoSanduiche/Features/Game/Components/GameHeader.swift
+index b8d0a1f..0e0d74b 100644
+--- a/magoSanduiche/Features/Game/Components/GameHeader.swift
++++ b/magoSanduiche/Features/Game/Components/GameHeader.swift
+@@ -31,17 +31,21 @@ struct GameHeader: View {
+ 		self.phase = phase
+ 	}
+ 
++	private var headerBorderTitle: String {
++		String(localized: "nan_game_header_back")
++	}
++
+ 	var body: some View {
+ 		VStack {
+ 			HStack(alignment: .center, spacing: 8) {
+ 				if let onBack {
+ 					Button(action: onBack) {
+-						Text("> BACK")
++						Text(String(localized: "nan_game_header_back"))
+ 							.font(.monocraft(relativeTo: .caption, weight: .semibold))
+ 							.foregroundStyle(statusColor)
+ 					}
+ 					.buttonStyle(.plain)
+-					.accessibilityLabel("Back to main menu")
++					.accessibilityLabel(String(localized: "nan_game_header_back_a11y"))
+ 				}
+ 				VStack(alignment: .leading, spacing: 6) {
+ 					AsciiProgressBar(.health, progress: health, maxProgress: maxHealth)
+@@ -50,7 +54,7 @@ struct GameHeader: View {
+ 				.frame(maxWidth: .infinity, alignment: .leading)
+ 			}
+ 			.padding(8)
+-			.drawBorder(onBack == nil ? "> BACK" : nil, color: statusColor, lineWidth: 2)
++			.drawBorder(onBack == nil ? headerBorderTitle : nil, color: statusColor, lineWidth: 2)
+ 			.accessibilityElement(children: .combine)
+ 		}
+ 		.enableInjection()
+diff --git a/magoSanduiche/Features/Game/Components/SuggestedOptionsList.swift b/magoSanduiche/Features/Game/Components/SuggestedOptionsList.swift
+index 5540fab..0ce4fd7 100644
+--- a/magoSanduiche/Features/Game/Components/SuggestedOptionsList.swift
++++ b/magoSanduiche/Features/Game/Components/SuggestedOptionsList.swift
+@@ -132,10 +132,6 @@ private struct SuggestedOptionRow: View {
+ 					}
+ 			}
+ 		)
+-		.border(
+-			needsRevealStep || isExpanded ? Color.clear : Color.red,
+-			width: 6
+-		)
+ 	}
+ 
+ 	private var collapsedCard: some View {
+@@ -162,6 +158,7 @@ private struct SuggestedOptionRow: View {
+ 			.padding(.horizontal, horizontalPadding)
+ 			.padding(.vertical, 12)
+ 			.frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
++			.contentShape(Rectangle())
+ 			.background(Color.terminalSurface)
+ 			.drawBorder(nil, color: borderColor, lineWidth: 1)
+ 		}
+@@ -195,6 +192,20 @@ private struct SuggestedOptionRow: View {
+ 				.fill(Color.accent.opacity(0.35))
+ 				.frame(height: 1)
+ 				.accessibilityHidden(true)
++
++			Button {
++				guard !isDisabled else { return }
++				onSelect()
++			} label: {
++				Text(String(localized: "nan_suggested_action_tap_again"))
++					.font(.monocraft(relativeTo: .caption, weight: .semibold))
++					.foregroundStyle(foregroundColor)
++					.frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
++					.padding(.horizontal, horizontalPadding)
++					.contentShape(Rectangle())
++			}
++			.buttonStyle(SuggestedOptionConfirmButtonStyle())
++			.disabled(isDisabled)
+ 		}
+ 		.background(Color.terminalSurface)
+ 		.drawBorder(nil, color: borderColor, lineWidth: 1)
+@@ -225,7 +236,7 @@ private struct SuggestedOptionButtonStyle: ButtonStyle {
+ 		configuration.label
+ 			.opacity(configuration.isPressed ? 0.92 : 1)
+ 			.scaleEffect(configuration.isPressed && !reduceMotion ? 0.98 : 1)
+-			.animation(.easeOut(duration: 0.14), value: configuration.isPressed)
++			.animation(TerminalMotion.animation(reduceMotion, TerminalMotion.quickPressAnimation), value: configuration.isPressed)
+ 	}
+ }
+ 
+@@ -241,7 +252,7 @@ private struct SuggestedOptionConfirmButtonStyle: ButtonStyle {
+ 			)
+ 			.opacity(configuration.isPressed ? 0.92 : 1)
+ 			.scaleEffect(configuration.isPressed && !reduceMotion ? 0.98 : 1)
+-			.animation(.easeOut(duration: 0.14), value: configuration.isPressed)
++			.animation(TerminalMotion.animation(reduceMotion, TerminalMotion.quickPressAnimation), value: configuration.isPressed)
+ 	}
+ }
+ 
+diff --git a/magoSanduiche/Features/Game/Subviews/DicePromptView.swift b/magoSanduiche/Features/Game/Subviews/DicePromptView.swift
+index 04b0dbb..c352a57 100644
+--- a/magoSanduiche/Features/Game/Subviews/DicePromptView.swift
++++ b/magoSanduiche/Features/Game/Subviews/DicePromptView.swift
+@@ -27,7 +27,8 @@ struct DicePromptView: View {
+ 					.background(Color.terminalActiveSurface)
+ 					.drawBorder(String(localized: "nan_dice_panel_title"), color: isRolling ? .terminalWarning : .accent, lineWidth: 2)
+ 					.scaleEffect(isRolling && !reduceMotion ? 1.04 : 1)
+-					.animation(TerminalMotion.animation(reduceMotion, TerminalMotion.quickPressAnimation), value: diceValue)
++					.animation(TerminalMotion.animation(reduceMotion, TerminalMotion.quickPressAnimation), value: isRolling)
++					.animation(TerminalMotion.animation(reduceMotion, TerminalMotion.textAnimation), value: diceValue)
+ 
+ 				VStack(alignment: .leading, spacing: 8) {
+ 					Text(isRolling ? String(localized: "nan_dice_flavor_rolling") : String(localized: "nan_dice_flavor_idle"))
+diff --git a/magoSanduiche/Features/Game/Subviews/InlineResponseStatusRow.swift b/magoSanduiche/Features/Game/Subviews/InlineResponseStatusRow.swift
+index 4f6cc8a..ed349bd 100644
+--- a/magoSanduiche/Features/Game/Subviews/InlineResponseStatusRow.swift
++++ b/magoSanduiche/Features/Game/Subviews/InlineResponseStatusRow.swift
+@@ -58,11 +58,11 @@ struct InlineResponseStatusRow: View {
+ 
+ 			Spacer(minLength: 0)
+ 
+-//			if status.isTemporary {
+-//				Text("SWIPE")
+-//					.font(.monocraft(relativeTo: .caption2, weight: .semibold))
+-//					.foregroundStyle(Color.terminalMutedText)
+-//			}
++			if status.isTemporary {
++				Text(String(localized: "nan_inline_status_swipe_affordance"))
++					.font(.monocraft(relativeTo: .caption2, weight: .semibold))
++					.foregroundStyle(Color.terminalMutedText)
++			}
+ 		}
+ 		.padding(.horizontal, 10)
+ 		.padding(.vertical, 8)
+diff --git a/magoSanduiche/Features/Game/Subviews/VisionPanel.swift b/magoSanduiche/Features/Game/Subviews/VisionPanel.swift
+index 88c68fc..84aaf00 100644
+--- a/magoSanduiche/Features/Game/Subviews/VisionPanel.swift
++++ b/magoSanduiche/Features/Game/Subviews/VisionPanel.swift
+@@ -19,22 +19,15 @@ struct VisionPanel: View {
+ 
+ 	var body: some View {
+ 		ZStack(alignment: .topLeading) {
+-			AsciiMediaView(catalogVideoNamed: "mageIntro")
++			AsciiMediaView(catalogVideoNamed: "mageOpening")
+ 				.asciiScaleMode(.fill)
+-				.asciiCharacters(String(" ..:-=+#"))
+-				.padding(24)
++				.asciiColumns(228)
++				.asciiFontSize(8)
++				.asciiPlaceholderHeight(AsciiMediaView.catalogHeroVideoHeight)
+ 				.frame(maxWidth: .infinity)
+-				.frame(height: isCollapsed ? 0 : 220)
++				.frame(height: isCollapsed ? 0 : AsciiMediaView.catalogHeroVideoHeight)
+ 				.opacity(isLoading ? 0.55 : 1)
+ 
+-			Text(
+-				phase == .awaitingDungeonMaster
+-					? String(localized: "nan_vision_overlay_loading") : String(localized: "nan_vision_overlay_idle")
+-			)
+-			.font(.monocraft(relativeTo: .caption2))
+-			.foregroundStyle(Color.accent)
+-			.padding(10)
+-
+ 			if isLoading {
+ 				VisionLoadingOverlay()
+ 					.padding(10)
+@@ -89,7 +82,7 @@ struct CollapsedVisionBar: View {
+ 				Text(String(localized: "nan_vision_collapsed_title"))
+ 					.font(.monocraft(relativeTo: .caption, weight: .semibold))
+ 				Spacer()
+-				Text("OPEN")
++				Text(String(localized: "nan_vision_collapsed_open"))
+ 					.font(.monocraft(relativeTo: .caption2, weight: .semibold))
+ 			}
+ 			.foregroundStyle(Color.terminalMutedText)
+@@ -102,3 +95,7 @@ struct CollapsedVisionBar: View {
+ 		.accessibilityLabel(String(localized: "nan_vision_collapsed_a11y"))
+ 	}
+ }
++
++#Preview {
++	VisionPanel(isCollapsed: false, isLoading: false, phase: .ready)
++}
+diff --git a/magoSanduiche/Features/Game/Tips/GameTips.swift b/magoSanduiche/Features/Game/Tips/GameTips.swift
+index 8db9be2..a84f471 100644
+--- a/magoSanduiche/Features/Game/Tips/GameTips.swift
++++ b/magoSanduiche/Features/Game/Tips/GameTips.swift
+@@ -34,23 +34,25 @@ struct StatBarsTip: Tip {
+ 
+ struct AsciiTipStyle: TipViewStyle {
+ 	func makeBody(configuration: Configuration) -> some View {
+-		VStack(alignment: .leading, spacing: 6) {
++		VStack(alignment: .leading, spacing: 8) {
+ 			HStack(spacing: 8) {
+ 				if let image = configuration.image {
+ 					image.foregroundStyle(.accent)
+ 				}
+ 				configuration.title
+ 					.foregroundStyle(.accent)
+-					.font(.headline)
++					.font(.monocraft(relativeTo: .headline, weight: .semibold))
+ 			}
+ 
+ 			if let message = configuration.message {
+ 				message
+-					.font(.footnote)
+-					.foregroundStyle(.accent)
++					.font(.monocraft(relativeTo: .footnote))
++					.foregroundStyle(Color.terminalMutedText)
+ 			}
+ 		}
+-		.padding(10)
+-		.background(Color.background)
++		.padding(12)
++		.frame(maxWidth: .infinity, alignment: .leading)
++		.background(Color.terminalSurface)
++		.drawBorder(nil, color: Color.accent.opacity(0.65), lineWidth: 1)
+ 	}
+ }
+diff --git a/magoSanduiche/Features/Home/AboutView.swift b/magoSanduiche/Features/Home/AboutView.swift
+index 9c2f6ad..9af0d5e 100644
+--- a/magoSanduiche/Features/Home/AboutView.swift
++++ b/magoSanduiche/Features/Home/AboutView.swift
+@@ -35,7 +35,7 @@ struct AboutView: View {
+ 	#endif
+ 
+ 	private var header: some View {
+-		VStack(alignment: .leading, spacing: 6) {
++		VStack(alignment: .leading, spacing: 8) {
+ 			Text("nan_about_readme_kicker")
+ 				.font(.monocraft(relativeTo: .caption, weight: .semibold))
+ 				.foregroundStyle(Color.terminalMana)
+@@ -85,7 +85,7 @@ struct AboutView: View {
+ 			Text("nan_about_thanks")
+ 				.font(.monocraft(relativeTo: .callout, weight: .semibold))
+ 				.foregroundStyle(Color.terminalWarning)
+-			BlinkingCursor()
++			BlinkingCursor(color: .terminalWarning)
+ 				.accessibilityHidden(true)
+ 		}
+ 		.padding(.top, 4)
+diff --git a/magoSanduiche/Features/Home/Subviews/HomeHeroBanner.swift b/magoSanduiche/Features/Home/Subviews/HomeHeroBanner.swift
+index 894f690..97c03e2 100644
+--- a/magoSanduiche/Features/Home/Subviews/HomeHeroBanner.swift
++++ b/magoSanduiche/Features/Home/Subviews/HomeHeroBanner.swift
+@@ -11,7 +11,7 @@ struct HomeHeroBanner: View {
+ 	let tagline: String
+ 
+ 	var body: some View {
+-		VStack(alignment: .leading, spacing: 12) {
++		VStack(alignment: .leading) {
+ 			VStack(alignment: .leading, spacing: 4) {
+ 				CRTRevealText(
+ 					text: "Welcome to NanInf",
+@@ -21,21 +21,13 @@ struct HomeHeroBanner: View {
+ 				)
+ 				.shadow(color: Color.accent.opacity(0.55), radius: 8)
+ 			}
+-
+-			//			CRTRevealText(
+-			//				text: HomeAsciiArt.crest,
+-			//				font: .monocraft(size: 12),
+-			//				color: .accent,
+-			//				delay: .milliseconds(140),
+-			//				charInterval: .milliseconds(4),
+-			//				scrambleSwaps: 0
+-			//			)
+-			AsciiMediaView(catalogVideoNamed: "mageIntro")
++			.padding(12)
++			AsciiMediaView(catalogVideoNamed: "mageOpening")
+ 				.asciiScaleMode(.fill)
+-				.frame(maxWidth: .infinity, maxHeight: .infinity)
+-			//.asciiColor(.accent)
+-			//.asciiBackground(.background)
+-			//.asciiCharacters(String(" ..:-=+#"))
++				.asciiColumns(228)
++				.asciiFontSize(8)
++				.frame(maxWidth: .infinity)
++				.frame(height: AsciiMediaView.catalogHeroVideoHeight)
+ 
+ 			HStack(alignment: .firstTextBaseline, spacing: 0) {
+ 				CRTRevealText(
+@@ -50,7 +42,7 @@ struct HomeHeroBanner: View {
+ 			}
+ 			.padding(.horizontal, 4)
+ 		}
+-		.padding(14)
++		//.padding(14)
+ 		.frame(maxWidth: .infinity)
+ 		.drawBorder(String(localized: "nan_home_hero_border_title"), color: .accent, lineWidth: 1, animate: true)
+ 		.enableInjection()
+diff --git a/magoSanduiche/Features/Onboarding/OnboardingView.swift b/magoSanduiche/Features/Onboarding/OnboardingView.swift
+index 546035d..4e19b4d 100644
+--- a/magoSanduiche/Features/Onboarding/OnboardingView.swift
++++ b/magoSanduiche/Features/Onboarding/OnboardingView.swift
+@@ -23,7 +23,7 @@ struct OnboardingView: View {
+ 		) {
+ 			VStack(spacing: 16) {
+ 				OnboardingProgressView(progress: vm.progress, text: vm.progressText)
+-					.padding(.horizontal, 24)
++					.padding(.horizontal, 20)
+ 
+ 				ScrollView {
+ 					VStack(spacing: 18) {
+@@ -45,7 +45,7 @@ struct OnboardingView: View {
+ 					.buttonStyle(OnboardingPrimaryButtonStyle())
+ 					.disabled(!vm.canContinue)
+ 					.opacity(vm.canContinue ? 1 : 0.45)
+-					.padding(.horizontal, 24)
++					.padding(.horizontal, 20)
+ 					.terminalPanelTransition(edge: .bottom)
+ 				}
+ 			}
+@@ -294,7 +294,7 @@ private struct OptionCard: View {
+ 			.background(isSelected ? Color.terminalActiveSurface : Color.terminalSurface)
+ 			.drawBorder(nil, color: isSelected ? .terminalWarning : .accent.opacity(0.65), lineWidth: isSelected ? 2 : 1)
+ 		}
+-		.buttonStyle(.plain)
++		.buttonStyle(OnboardingOptionCardButtonStyle())
+ 	}
+ 
+ 	private var selectionMark: String {
+diff --git a/magoSanduiche/Features/Onboarding/Subviews/BlinkingCursor.swift b/magoSanduiche/Features/Onboarding/Subviews/BlinkingCursor.swift
+index 535a277..978c12a 100644
+--- a/magoSanduiche/Features/Onboarding/Subviews/BlinkingCursor.swift
++++ b/magoSanduiche/Features/Onboarding/Subviews/BlinkingCursor.swift
+@@ -8,7 +8,9 @@
+ import SwiftUI
+ 
+ struct BlinkingCursor: View {
++	var color: Color = .accent
++
+ 	var body: some View {
+-		TerminalCursor()
++		TerminalCursor(color: color)
+ 	}
+ }
+diff --git a/magoSanduiche/Features/Onboarding/Subviews/OnboardingPrimaryButtonStyle.swift b/magoSanduiche/Features/Onboarding/Subviews/OnboardingPrimaryButtonStyle.swift
+index a46353d..c765341 100644
+--- a/magoSanduiche/Features/Onboarding/Subviews/OnboardingPrimaryButtonStyle.swift
++++ b/magoSanduiche/Features/Onboarding/Subviews/OnboardingPrimaryButtonStyle.swift
+@@ -18,8 +18,19 @@ struct OnboardingPrimaryButtonStyle: ButtonStyle {
+ 				color: .accent,
+ 				lineWidth: configuration.isPressed ? 3 : 2
+ 			)
+-			.scaleEffect(configuration.isPressed ? 0.985 : 1)
++			.scaleEffect(configuration.isPressed && !reduceMotion ? 0.985 : 1)
+ 			.shadow(color: Color.accent.opacity(0.28), radius: 10)
+ 			.animation(TerminalMotion.animation(reduceMotion, TerminalMotion.quickPressAnimation), value: configuration.isPressed)
+ 	}
+ }
++
++struct OnboardingOptionCardButtonStyle: ButtonStyle {
++	@Environment(\.accessibilityReduceMotion) private var reduceMotion
++
++	func makeBody(configuration: Configuration) -> some View {
++		configuration.label
++			.scaleEffect(configuration.isPressed && !reduceMotion ? 0.985 : 1)
++			.opacity(configuration.isPressed ? 0.94 : 1)
++			.animation(TerminalMotion.animation(reduceMotion, TerminalMotion.quickPressAnimation), value: configuration.isPressed)
++	}
++}
+diff --git a/magoSanduiche/Features/Profile/ProfileView.swift b/magoSanduiche/Features/Profile/ProfileView.swift
+index 413ab50..2355953 100644
+--- a/magoSanduiche/Features/Profile/ProfileView.swift
++++ b/magoSanduiche/Features/Profile/ProfileView.swift
+@@ -85,7 +85,7 @@ struct ProfileView: View {
+ 	// MARK: - Sections
+ 
+ 	private var header: some View {
+-		VStack(alignment: .leading, spacing: 6) {
++		VStack(alignment: .leading, spacing: 8) {
+ 			Text("nan_profile_header_kicker")
+ 				.font(.monocraft(relativeTo: .caption, weight: .semibold))
+ 				.foregroundStyle(Color.terminalMana)
+diff --git a/magoSanduiche/Public/Icons.swift b/magoSanduiche/Public/Icons.swift
+index 5f027a1..0d3fbc6 100644
+--- a/magoSanduiche/Public/Icons.swift
++++ b/magoSanduiche/Public/Icons.swift
+@@ -25,7 +25,7 @@ enum Icons: String {
+ 		case .ink:
+ 			"Ink"
+ 		case .search:
+-			"search"
++			"Search"
+ 		}
+ 	}
+ 
+diff --git a/magoSanduiche/Resources/Localizable.xcstrings b/magoSanduiche/Resources/Localizable.xcstrings
+index c0d81ac..bc940a0 100644
+--- a/magoSanduiche/Resources/Localizable.xcstrings
++++ b/magoSanduiche/Resources/Localizable.xcstrings
+@@ -4165,10 +4165,231 @@
+         }
+       }
+     },
+-    "OK" : {
+-
++    "nan_ascii_media_a11y_failed_format" : {
++      "localizations" : {
++        "en" : {
++          "stringUnit" : {
++            "state" : "translated",
++            "value" : "ASCII media failed: %@"
++          }
++        },
++        "pt-BR" : {
++          "stringUnit" : {
++            "state" : "translated",
++            "value" : "Falha na mídia ASCII: %@"
++          }
++        }
++      }
++    },
++    "nan_ascii_media_a11y_image" : {
++      "localizations" : {
++        "en" : {
++          "stringUnit" : {
++            "state" : "translated",
++            "value" : "ASCII image"
++          }
++        },
++        "pt-BR" : {
++          "stringUnit" : {
++            "state" : "translated",
++            "value" : "Imagem ASCII"
++          }
++        }
++      }
++    },
++    "nan_ascii_media_a11y_loading" : {
++      "localizations" : {
++        "en" : {
++          "stringUnit" : {
++            "state" : "translated",
++            "value" : "ASCII media loading"
++          }
++        },
++        "pt-BR" : {
++          "stringUnit" : {
++            "state" : "translated",
++            "value" : "Carregando mídia ASCII"
++          }
++        }
++      }
++    },
++    "nan_ascii_media_a11y_video_frames_format" : {
++      "localizations" : {
++        "en" : {
++          "stringUnit" : {
++            "state" : "translated",
++            "value" : "ASCII video with %@ preloaded frames"
++          }
++        },
++        "pt-BR" : {
++          "stringUnit" : {
++            "state" : "translated",
++            "value" : "Vídeo ASCII com %@ quadros pré-carregados"
++          }
++        }
++      }
++    },
++    "nan_ascii_media_a11y_waiting" : {
++      "localizations" : {
++        "en" : {
++          "stringUnit" : {
++            "state" : "translated",
++            "value" : "ASCII media waiting to load"
++          }
++        },
++        "pt-BR" : {
++          "stringUnit" : {
++            "state" : "translated",
++            "value" : "Mídia ASCII aguardando para carregar"
++          }
++        }
++      }
++    },
++    "nan_ascii_media_status_error_title" : {
++      "localizations" : {
++        "en" : {
++          "stringUnit" : {
++            "state" : "translated",
++            "value" : "ASCII ERROR"
++          }
++        },
++        "pt-BR" : {
++          "stringUnit" : {
++            "state" : "translated",
++            "value" : "ERRO ASCII"
++          }
++        }
++      }
++    },
++    "nan_ascii_media_status_loading_title" : {
++      "localizations" : {
++        "en" : {
++          "stringUnit" : {
++            "state" : "translated",
++            "value" : "ASCII MEDIA"
++          }
++        },
++        "pt-BR" : {
++          "stringUnit" : {
++            "state" : "translated",
++            "value" : "MÍDIA ASCII"
++          }
++        }
++      }
+     },
+-    "OPEN" : {
++    "nan_ascii_media_status_no_frames" : {
++      "localizations" : {
++        "en" : {
++          "stringUnit" : {
++            "state" : "translated",
++            "value" : "no frames decoded"
++          }
++        },
++        "pt-BR" : {
++          "stringUnit" : {
++            "state" : "translated",
++            "value" : "nenhum quadro decodificado"
++          }
++        }
++      }
++    },
++    "nan_ascii_media_status_preloading_image" : {
++      "localizations" : {
++        "en" : {
++          "stringUnit" : {
++            "state" : "translated",
++            "value" : "preloading image"
++          }
++        },
++        "pt-BR" : {
++          "stringUnit" : {
++            "state" : "translated",
++            "value" : "pré-carregando imagem"
++          }
++        }
++      }
++    },
++    "nan_ascii_media_status_preloading_video" : {
++      "localizations" : {
++        "en" : {
++          "stringUnit" : {
++            "state" : "translated",
++            "value" : "preloading video frames"
++          }
++        },
++        "pt-BR" : {
++          "stringUnit" : {
++            "state" : "translated",
++            "value" : "pré-carregando quadros de vídeo"
++          }
++        }
++      }
++    },
++    "nan_game_header_back" : {
++      "localizations" : {
++        "en" : {
++          "stringUnit" : {
++            "state" : "translated",
++            "value" : "> BACK"
++          }
++        },
++        "pt-BR" : {
++          "stringUnit" : {
++            "state" : "translated",
++            "value" : "> VOLTAR"
++          }
++        }
++      }
++    },
++    "nan_game_header_back_a11y" : {
++      "localizations" : {
++        "en" : {
++          "stringUnit" : {
++            "state" : "translated",
++            "value" : "Back to main menu"
++          }
++        },
++        "pt-BR" : {
++          "stringUnit" : {
++            "state" : "translated",
++            "value" : "Voltar ao menu principal"
++          }
++        }
++      }
++    },
++    "nan_inline_status_swipe_affordance" : {
++      "localizations" : {
++        "en" : {
++          "stringUnit" : {
++            "state" : "translated",
++            "value" : "SWIPE"
++          }
++        },
++        "pt-BR" : {
++          "stringUnit" : {
++            "state" : "translated",
++            "value" : "DESLIZE"
++          }
++        }
++      }
++    },
++    "nan_vision_collapsed_open" : {
++      "localizations" : {
++        "en" : {
++          "stringUnit" : {
++            "state" : "translated",
++            "value" : "OPEN"
++          }
++        },
++        "pt-BR" : {
++          "stringUnit" : {
++            "state" : "translated",
++            "value" : "ABRIR"
++          }
++        }
++      }
++    },
++    "OK" : {
+ 
+     }
+   },
+diff --git a/magoSanduiche/Shared/Views/AsciiMediaView.swift b/magoSanduiche/Shared/Views/AsciiMediaView.swift
+index 9df0eaf..52581f7 100644
+--- a/magoSanduiche/Shared/Views/AsciiMediaView.swift
++++ b/magoSanduiche/Shared/Views/AsciiMediaView.swift
+@@ -15,7 +15,7 @@ import SwiftUI
+ 	import UIKit
+ #endif
+ 
+-private let asciiMediaDefaultCharacters = " .:-=+*#%@"
++private let asciiMediaDefaultCharacters = "  .*░▒▓█"
+ 
+ enum AsciiMediaScaleMode: String {
+ 	case fit
+@@ -57,10 +57,10 @@ struct AsciiMediaView: View {
+ 			case .remoteVideo(let url):
+ 				"remote-video:\(url.absoluteString)"
+ 			#if canImport(UIKit)
+-			case .catalogVideo(let name):
+-				"catalog-video:\(name)"
+-			case .uiImage(let image):
+-				"ui-image:\(ObjectIdentifier(image).hashValue)"
++				case .catalogVideo(let name):
++					"catalog-video:\(name)"
++				case .uiImage(let image):
++					"ui-image:\(ObjectIdentifier(image).hashValue)"
+ 			#endif
+ 			}
+ 		}
+@@ -72,10 +72,10 @@ struct AsciiMediaView: View {
+ 			case .image, .imageFile, .remoteImage:
+ 				false
+ 			#if canImport(UIKit)
+-			case .catalogVideo:
+-				true
+-			case .uiImage:
+-				false
++				case .catalogVideo:
++					true
++				case .uiImage:
++					false
+ 			#endif
+ 			}
+ 		}
+@@ -144,14 +144,16 @@ struct AsciiMediaView: View {
+ 		switch phase {
+ 		case .idle, .loading:
+ 			AsciiMediaStatusView(
+-				title: "ASCII MEDIA",
+-				message: source.isVideo ? "preloading video frames" : "preloading image",
++				title: String(localized: "nan_ascii_media_status_loading_title"),
++				message: source.isVideo
++					? String(localized: "nan_ascii_media_status_preloading_video")
++					: String(localized: "nan_ascii_media_status_preloading_image"),
+ 				isLoading: true,
+ 				configuration: configuration
+ 			)
+ 		case .failed(let message):
+ 			AsciiMediaStatusView(
+-				title: "ASCII ERROR",
++				title: String(localized: "nan_ascii_media_status_error_title"),
+ 				message: message,
+ 				isLoading: false,
+ 				configuration: configuration
+@@ -159,8 +161,8 @@ struct AsciiMediaView: View {
+ 		case .ready(let frames):
+ 			if frames.isEmpty {
+ 				AsciiMediaStatusView(
+-					title: "ASCII ERROR",
+-					message: "no frames decoded",
++					title: String(localized: "nan_ascii_media_status_error_title"),
++					message: String(localized: "nan_ascii_media_status_no_frames"),
+ 					isLoading: false,
+ 					configuration: configuration
+ 				)
+@@ -194,7 +196,7 @@ struct AsciiMediaView: View {
+ 			configuration.sanitizedCharacters,
+ 			"\(configuration.frameRate)",
+ 			"\(configuration.maxVideoFrames)",
+-			"\(configuration.fontSize)"
++			"\(configuration.fontSize)",
+ 		].joined(separator: "|")
+ 	}
+ 
+@@ -210,16 +212,19 @@ struct AsciiMediaView: View {
+ 	private var accessibilityLabel: String {
+ 		switch phase {
+ 		case .idle:
+-			"ASCII media waiting to load"
++			String(localized: "nan_ascii_media_a11y_waiting")
+ 		case .loading:
+-			"ASCII media loading"
++			String(localized: "nan_ascii_media_a11y_loading")
+ 		case .failed(let message):
+-			"ASCII media failed: \(message)"
++			String(format: String(localized: "nan_ascii_media_a11y_failed_format"), message)
+ 		case .ready(let frames):
+ 			if frames.count > 1 {
+-				"ASCII video with \(frames.count) preloaded frames"
++				String(
++					format: String(localized: "nan_ascii_media_a11y_video_frames_format"),
++					String(frames.count)
++				)
+ 			} else {
+-				"ASCII image"
++				String(localized: "nan_ascii_media_a11y_image")
+ 			}
+ 		}
+ 	}
+@@ -259,6 +264,8 @@ struct AsciiMediaView: View {
+ }
+ 
+ extension AsciiMediaView {
++	static let catalogHeroVideoHeight: CGFloat = 220
++
+ 	func asciiColumns(_ columns: Int) -> Self {
+ 		var copy = self
+ 		copy.configuration.columns = max(1, columns)
+@@ -322,6 +329,12 @@ extension AsciiMediaView {
+ 		copy.configuration.background = color
+ 		return copy
+ 	}
++
++	func asciiPlaceholderHeight(_ height: CGFloat) -> Self {
++		var copy = self
++		copy.configuration.placeholderHeight = max(1, height)
++		return copy
++	}
+ }
+ 
+ private enum AsciiMediaPhase {
+@@ -332,9 +345,9 @@ private enum AsciiMediaPhase {
+ }
+ 
+ private struct AsciiMediaConfiguration {
+-	var columns = 96
++	var columns = 128
+ 	var maxRows: Int?
+-	var scaleMode: AsciiMediaScaleMode = .fit
++	var scaleMode: AsciiMediaScaleMode = .fill
+ 	var preservesAspectRatio = true
+ 	var characters = AsciiMediaView.defaultCharacters
+ 	var frameRate = 8.0
+@@ -487,14 +500,14 @@ private enum AsciiMediaLoader {
+ 		case .videoFile(let url), .remoteVideo(let url):
+ 			images = try await loadVideoFrames(from: url, configuration: configuration)
+ 		#if canImport(UIKit)
+-		case .catalogVideo(let name):
+-			let url = try catalogVideoFileURL(named: name)
+-			images = try await loadVideoFrames(from: url, configuration: configuration)
+-		case .uiImage(let image):
+-			guard let cgImage = image.asciiNormalizedCGImage else {
+-				throw AsciiMediaError.imageDecodeFailed
+-			}
+-			images = [cgImage]
++			case .catalogVideo(let name):
++				let url = try catalogVideoFileURL(named: name)
++				images = try await loadVideoFrames(from: url, configuration: configuration)
++			case .uiImage(let image):
++				guard let cgImage = image.asciiNormalizedCGImage else {
++					throw AsciiMediaError.imageDecodeFailed
++				}
++				images = [cgImage]
+ 		#endif
+ 		}
+ 
+@@ -611,10 +624,11 @@ private enum AsciiMediaLoader {
+ 				)
+ 				let lock = NSLock()
+ 				var remaining = times.count
+-				var frames = Array<CGImage?>(repeating: nil, count: times.count)
++				var frames = [CGImage?](repeating: nil, count: times.count)
+ 				var firstError: Error?
+ 
+-				generator.generateCGImagesAsynchronously(forTimes: requestedTimes) { requestedTime, image, _, result, error in
++				generator.generateCGImagesAsynchronously(forTimes: requestedTimes) {
++					requestedTime, image, _, result, error in
+ 					lock.lock()
+ 					defer { lock.unlock() }
+ 
+@@ -794,8 +808,8 @@ private enum AsciiMediaError: LocalizedError {
+ 			}.cgImage
+ 		}
+ 	}
+-#Preview {
+-	AsciiMediaView(catalogVideoNamed: "mageIntro")
+-		.asciiColumns(48)
+-}
++	#Preview {
++		AsciiMediaView(catalogVideoNamed: "mageOpening")
++			.asciiColumns(48)
++	}
+ #endif
